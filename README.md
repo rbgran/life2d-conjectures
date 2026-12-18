@@ -2,7 +2,7 @@
 
 Machine-checked Lean 4 proofs, counterexamples and certificates for conjectures about Conway's Game of Life
 (`B3/S23`) and the variant rule `B34/S23`, mostly drawn from the ConwayLife "Unproven conjectures" thread
-(`t=3180`). Each of the eight folders is a self-contained Lean 4 project (Lean 4.37.1, no Mathlib) together
+(`t=3180`). Each of the nine folders is a self-contained Lean 4 project (Lean 4.37.1, no Mathlib) together
 with its summary, and where applicable standalone Python verifiers and certificate data.
 
 > Companion repository (3D Life discoveries): **[rbgran/life3d-discoveries](https://github.com/rbgran/life3d-discoveries)**
@@ -19,11 +19,12 @@ with its summary, and where applicable standalone Python verifiers and certifica
 | 6 | [`phoenix_odd/`](phoenix_odd/) | Disproof of the odd-population phoenix conjecture (`#503`) with a **39-cell `16×18` record** period-2 phoenix (`18×18` is the minimum square bounding box); pure structural symmetry theorems; `#261–#263`: no nonempty period-1, period-3, period-5 **or period-7** phoenix exists, finite or infinite (p7 via 25 trimmed LRAT certificates over all 10 D4 birth orbits) | `PhoenixOdd.conjecture_503_disproved`, `oddPhoenix39_valid`, `p2_phoenix_constant_pop`, `p2_phoenix_c2_even_pop`, `no_p1_phoenix`, `no_p3_phoenix`, `p5_no_heavy_2x2`, `no_p5_phoenix`, `p7_no_heavy_2x2`, `no_p7_phoenix` | `#503` disproved; `p1/p3/p5/p7` impossible | symmetry theorems standard only; LRAT-checked `p3`/`p5`/`p7` proofs use `native_decide` |
 | 7 | [`goe_conjectures/`](goe_conjectures/) | Garden-of-Eden conjecture (`#4`), **literal finite-pattern version proved**: for all 512 `3×3` patterns and all `m, n ≥ 1`, the finite `3m×3n` rectangular repetition surrounded by dead cells has a finite-support predecessor (918 CaDiCaL certificates over the 102 D4 orbits, normalized to period 6). Also: all 512 doubly-periodic `3×3` tilings have a periodic predecessor on a torus of at most `6×6` | `GoeConj.finiteRect_hasFiniteParent`, `GoeConj.finiteRect_not_garden_of_eden`, `GoeConj.tiling_hasParent`, `GoeConj.rectPatch_not_orphan` | Proved (conjecture 1) | standard + `native_decide` |
 | 8 | [`b34s23_still_lifes/`](b34s23_still_lifes/) | `B34/S23` still-life conjectures (`#19`, `#357`), **complete arbitrary-size proof**: every finite 8-connected `B34/S23` still life is a translate and D4 symmetry of `block`, `boat`, `ship`, `beehive` or `longship`; every nonempty finite `B34/S23` still life contains an 8-isolated copy of one of them. Uses a 705-step LRAT corner certificate (`CertCorner`) and a 402-step LRAT wave certificate (`CertWave`) | `B34S23.exists_isolated_known_component`, `B34S23.b34s23_still_life_classification`, `block_still`, …, `longship_still`, `still_append_of_separated` | Proved (arbitrary size) | standard + 6 isolated `native_decide` certificate checks |
+| 9 | [`agar_crawlers/`](agar_crawlers/) | **Oblique Speed Dichotomy** for the agar crawler `≤ c/2` minimum-speed problem: any finite perturbation of horizontal zebra stripes or horizontal Venetian blinds (both density `1/2`) that translates by `(dx, dy)` in `p > 0` generations (restoring the agar) must satisfy `dx = 0 ∨ dx = p ∨ dx = -p`; hence every sub-lightspeed, and in particular every `≤ c/2`, crawler in these agars moves purely against the grain (`dx = 0`). The existence of a `≤ c/2` crawler remains open | `AgarCrawlers.zebraH_oblique_speed_dichotomy`, `zebraH_sublightspeed_must_be_against_grain`, `venetianH_oblique_speed_dichotomy`, `venetianH_sublightspeed_must_be_vertical`, `DominoAgar.oblique_speed_dichotomy` | Proved (oblique directions ruled out) | standard only, no `native_decide` |
 
 "Standard" means Lean's three standard axioms `propext`, `Classical.choice`, `Quot.sound`. `native_decide`
 adds compiler-trust axioms for finite exhaustive checks. No suite uses `sorry`.
 
-Each folder's `SUMMARY.md` gives the full statement, context, prior work and verification details.
+Each folder's `SUMMARY.md` (for `agar_crawlers/`, its `README.md`) gives the full statement, context, prior work and verification details.
 
 ## Quickstart
 
@@ -34,7 +35,7 @@ Build and verify everything at once:
 
 ```bash
 export PATH="$HOME/.elan/bin:$PATH"
-bash verify_all.sh      # lake build in all 8 suites + python3 phoenix_density/verify.py
+bash verify_all.sh      # lake build in all 9 suites + python3 phoenix_density/verify.py
 ```
 
 Or build each suite individually:
@@ -50,6 +51,7 @@ cd phoenix_density/lean4 && lake build && lake env lean Audit.lean && cd ../..
 cd phoenix_odd/lean4 && lake build && cd ../..
 cd goe_conjectures/lean4 && lake build && cd ../..
 cd b34s23_still_lifes/lean4 && lake build && lake env lean Ax.lean && cd ../..
+cd agar_crawlers/lean4 && lake build && cd ../..
 ```
 
 Standalone Python verifiers (independent of Lean, standard library only):
@@ -69,9 +71,9 @@ need `python-sat` and reproduce the search results; they are not needed for the 
 ```
 README.md                     this file
 LICENSE                       MIT License
-verify_all.sh                 builds all 8 Lean 4 suites, checks for warnings/sorry, runs phoenix_density/verify.py
+verify_all.sh                 builds all 9 Lean 4 suites, checks for warnings/sorry, runs phoenix_density/verify.py
 check_no_sorry.py             helper used by verify_all.sh (comment-aware source scan for sorry)
-axioms_report.txt             saved #print axioms output for the main theorems of all 8 suites
+axioms_report.txt             saved #print axioms output for the main theorems of all 9 suites
 agar_density/                 3x3x2, 3x4x2 and record 4x4x2 oscillating-agar density bounds
 pop_growth_bound/             |step(S)| <= 3|S| - 6 for |S| >= 5
 line_dieout/                  complete 1xn line die-out theorem
@@ -80,6 +82,7 @@ phoenix_density/              #324 disproof (2/7 phoenix agars) + <= 1/2, No-VB 
 phoenix_odd/                  #503 disproof (39-cell record) + p1/p3/p5/p7 impossibility (36 LRAT in lean4/certs/)
 goe_conjectures/              #4: finite 3mx3n repetitions of 3x3 patterns have predecessors
 b34s23_still_lifes/           #19, #357: complete B34/S23 still-life classification
+agar_crawlers/                oblique speed dichotomy for zebra stripes and Venetian blinds (README.md)
 ```
 
 Each suite folder contains `lean4/` (the Lean project) and, where produced, `SUMMARY.md` and `results.json`.

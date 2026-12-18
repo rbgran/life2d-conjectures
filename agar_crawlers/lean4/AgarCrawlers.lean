@@ -1,0 +1,9 @@
+import AgarCrawlers.Life
+import AgarCrawlers.Domino
+import AgarCrawlers.Zebra
+import AgarCrawlers.Venetian
+
+#print axioms AgarCrawlers.zebraH_oblique_speed_dichotomy
+#print axioms AgarCrawlers.zebraH_sublightspeed_must_be_against_grain
+#print axioms AgarCrawlers.venetianH_oblique_speed_dichotomy
+#print axioms AgarCrawlers.venetianH_sublightspeed_must_be_vertical

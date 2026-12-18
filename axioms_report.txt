@@ -96,4 +96,12 @@ Generated in the assembled repository after `bash verify_all.sh`.
 'B34S23.b34s23_still_life_classification' depends on axioms: [propext, Classical.choice, Quot.sound,
   + the 6 CertCorner/CertWave native_decide axioms above]
 
+## agar_crawlers
+'AgarCrawlers.zebraH_oblique_speed_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgarCrawlers.zebraH_sublightspeed_must_be_against_grain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgarCrawlers.venetianH_oblique_speed_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgarCrawlers.venetianH_sublightspeed_must_be_vertical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgarCrawlers.DominoAgar.oblique_speed_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgarCrawlers.DominoAgar.no_sublightspeed_horizontal_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+
 No theorem depends on sorryAx.

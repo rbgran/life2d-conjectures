@@ -1,0 +1,6 @@
+name = "agar_crawlers"
+version = "0.1.0"
+defaultTargets = ["AgarCrawlers"]
+
+[[lean_lib]]
+name = "AgarCrawlers"
