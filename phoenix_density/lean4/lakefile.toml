@@ -1,0 +1,6 @@
+name = "PhoenixDensity"
+version = "0.1.0"
+defaultTargets = ["PhoenixDensity"]
+
+[[lean_lib]]
+name = "PhoenixDensity"

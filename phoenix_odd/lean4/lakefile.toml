@@ -1,0 +1,7 @@
+name = "phoenix_odd"
+version = "0.1.0"
+defaultTargets = ["PhoenixOdd"]
+precompileModules = true
+
+[[lean_lib]]
+name = "PhoenixOdd"

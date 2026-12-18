@@ -1,0 +1,178 @@
+{
+  "source": "ConwayLife forums t=3180 post #4 (dvgrn, 2017-12-18), quoting LifeWiki Did-you-know/76",
+  "conjecture_1": {
+    "wording": "Any rectangular repetition of any 3x3 pattern can be shown to have at least one parent pattern -- i.e. such a pattern is not a Garden of Eden. (No way is known for a 3x3 pattern to be tiled into an MxN rectangle to produce a Garden of Eden, but there are 4x3, 4x4 and larger tiles that can be repeated in this way to produce GoEs.)",
+    "interpretation": "The M x N rectangle is a finite pattern: the live cells of the m x n array of copies of the 3x3 tile, with every cell outside the rectangle dead. 'Parent' means a predecessor of that finite pattern.",
+    "doubly_periodic_tilings": {
+      "patterns_checked": 512,
+      "patterns_with_periodic_predecessor": 512,
+      "smallest_torus_found": {
+        "3x3": 128,
+        "3x6": 24,
+        "6x3": 15,
+        "6x6": 345
+      },
+      "certificates": "periodic_certs_512.json",
+      "lean_theorem": "GoeConj.tiling_hasParent : forall p < 512, HasParent (tiling p)"
+    },
+    "finite_repetitions_as_fully_specified_patches_orphans": {
+      "result": "None is an orphan, for every p < 512 and all m, n (proved: each is a sub-patch of the doubly periodic tiling, which has a predecessor).",
+      "lean_theorem": "GoeConj.rectPatch_not_orphan"
+    },
+    "finite_repetitions_as_finite_patterns_with_dead_exterior": {
+      "status": "NOT proved for all m, n. Verified by SAT for all 512 patterns on the listed tile grids; every instance had a predecessor supported within a margin of 2 cells beyond the (3m+2) x (3n+2) halo.",
+      "small_scan": {
+        "1x1_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        },
+        "1x2_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        },
+        "2x2_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        },
+        "1x3_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        },
+        "2x3_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        },
+        "3x3_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        },
+        "1x4_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        },
+        "2x4_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        },
+        "3x4_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        },
+        "4x4_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        }
+      },
+      "big_scan": {
+        "5x5_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        },
+        "6x6_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        },
+        "1x8_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        },
+        "3x8_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        },
+        "8x8_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        },
+        "10x10_tiles": {
+          "patterns": 512,
+          "predecessors_found": 512,
+          "margins_used": [
+            2
+          ]
+        }
+      },
+      "framed_grid_search": "framed.py restricts the predecessor interior to a periodic predecessor and solves for the boundary frame. The full scan (framed_scan.py) was stopped before it produced output; there are no framed-grid findings."
+    }
+  },
+  "conjecture_2": {
+    "wording": "There exists a Garden of Eden inside a 4xN bounding box. (It is known that no Garden of Eden patterns exist that are 1, 2, or 3 cells high, and Steven Eker found some 5-cell-high Gardens of Eden in 2016, but it is currently an open question whether a 4-cell-high GoE can be constructed.)",
+    "literature": "LifeWiki: Andrew J. Wade proved on 2023-06-11 that there are no height-4 orphans (all specified cells, live and dead, counted). Whether a Garden of Eden whose live cells lie in four consecutive rows exists is still listed as open.",
+    "our_computation": "Subset construction of the 4096-state strip automaton (6-row predecessor columns, state = pair of consecutive columns) was run with a 170 s limit. It reached level 3 with 4053 reachable subset states and did not finish. A bisimulation quotient had 3025 classes, and its determinization reached 62117 states at level 4 before the time limit. So we did not independently verify the no-height-4-orphan result, and we have no result on height-4 Gardens of Eden.",
+    "status": "open / not settled here"
+  },
+  "lean": {
+    "project": "lean4/",
+    "toolchain": "leanprover/lean4:v4.37.1",
+    "build": "lake build: success, 0 errors, 0 warnings after cleanup, 0 sorry",
+    "axioms": {
+      "checkCert_sound": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "certs_checked": [
+        "propext",
+        "Classical.choice",
+        "certs_checked._native.native_decide.ax_1_1"
+      ],
+      "tiling_hasParent": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "certs_checked._native.native_decide.ax_1_1"
+      ],
+      "rectPatch_not_orphan": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "certs_checked._native.native_decide.ax_1_1"
+      ]
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "conjecture": "B3/S23 1xn rectangle die-out conjecture (ConwayLife t=3180 #580-#582)",
+  "status": "COMPLETELY PROVED AND FORMALIZED IN LEAN 4",
+  "theorem": "For every n >= 1, the 1xn rectangle of live cells in Conway's Game of Life (B3/S23) dies out completely iff n in {1, 2, 6, 14, 15, 18, 19, 23, 24}.",
+  "die_out_set": [
+    1,
+    2,
+    6,
+    14,
+    15,
+    18,
+    19,
+    23,
+    24
+  ],
+  "infinite_line": {
+    "reduction": "Exact 1D cellular automaton in y; on even steps t = 2k, coincides with Rule 90 (Pascal's triangle mod 2) spaced by 2, expanding vertically at speed c = 1 (at t = 2^m, live rows are y = +-2^m).",
+    "formalized_as": "LineDieout.steps_infLine"
+  },
+  "semi_infinite_ray": {
+    "first_escaping_glider_tick": 488,
+    "glider_cells": [
+      [
+        -25,
+        40
+      ],
+      [
+        -27,
+        41
+      ],
+      [
+        -26,
+        41
+      ],
+      [
+        -26,
+        42
+      ],
+      [
+        -25,
+        42
+      ]
+    ],
+    "glider_diagonal_band": [
+      65,
+      68
+    ],
+    "bulk_diagonal_bound_M": 60,
+    "gap_diagonals": 4,
+    "light_cone_threshold_N0": 916,
+    "proxy_finite_line_n": 1024
+  },
+  "universal_speed_limit": {
+    "theorem": "LineDieout.diag_speed_limit_2",
+    "statement": "For any B3/S23 configuration with all live cells in y - x <= M, every live cell at t+1 and t+2 satisfies y - x <= M + 1 (half-diagonal speed <= 1/2 per tick = diagonal speed <= c/4)."
+  },
+  "finite_cases_1_to_915": {
+    "total": 915,
+    "die_out": 9,
+    "die_out_max_tick": 40,
+    "periodic": 97,
+    "periodic_max_tick": 2692,
+    "periodic_max_period": 15,
+    "escaping_fleet": 809,
+    "escaping_nw_glider_or_fleet": 808,
+    "escaping_w_lwss": [
+      210
+    ],
+    "escaping_fleet_max_tick": 2820
+  },
+  "lean4": {
+    "version": "4.37.1",
+    "dependencies": "none (pure Lean 4 stdlib)",
+    "clean_build_wall_seconds": 23.5,
+    "jobs": 89,
+    "errors": 0,
+    "warnings": 0,
+    "sorries": 0,
+    "pure_theory_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "main_theorem": "LineDieout.main_conjecture",
+    "main_theorem_uses_native_decide": true,
+    "native_decide_checks": 17
+  }
+}

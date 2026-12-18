@@ -1,0 +1,6 @@
+name = "PopGrowth"
+version = "0.1.0"
+defaultTargets = ["PopGrowth"]
+
+[[lean_lib]]
+name = "PopGrowth"

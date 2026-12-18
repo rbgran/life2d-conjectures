@@ -1,0 +1,6 @@
+name = "GoeConj"
+version = "0.1.0"
+defaultTargets = ["GoeConj"]
+
+[[lean_lib]]
+name = "GoeConj"

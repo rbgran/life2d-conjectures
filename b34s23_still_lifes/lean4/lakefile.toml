@@ -1,0 +1,6 @@
+name = "B34S23"
+version = "0.1.0"
+defaultTargets = ["B34S23"]
+
+[[lean_lib]]
+name = "B34S23"

@@ -1,0 +1,174 @@
+{
+  "conjecture": {
+    "source": "ConwayLife Forums t=3180 (pcallahan #22, #107, #569; Extrementhusiast #68; Ilkka Törmä #570)",
+    "statement": "Take any finite region of the B3/S23 Life grid and fix each of its cells as alive or dead. If this patch can be extended to an infinite still life covering Z^2, then it can also be completed into a finite still life.",
+    "overall_status": "OPEN (full 2D conjecture remains open; Törmä's #570 single-bad-pattern automaton condition is FORMALLY DISPROVED and replaced by an exact 9-state regular shift Σ_±)"
+  },
+  "main_discoveries": {
+    "infinite_self_forcing_shift": {
+      "name": "Sigma_+ = (A^+ B^+ C^+)^Z (and horizontal mirror Sigma_-)",
+      "tiles_3x3_columns": {
+        "A": [
+          4,
+          2,
+          3
+        ],
+        "B": [
+          1,
+          4,
+          6
+        ],
+        "C": [
+          2,
+          1,
+          5
+        ]
+      },
+      "density": "4/9 (every 3x3 window has exact weight 4: live cells have 3 neighbors, dead cells have 4)",
+      "properties": [
+        "Every bi-infinite sequence seq : Z -> {A, B, C} (uncountable, 3^Z) is a valid B3/S23 still life.",
+        "Every sequence in Sigma_+ (transitions A->{A,B}, B->{B,C}, C->{C,A} with finite run lengths) is 100% deterministically self-forcing upward: two consecutive rows uniquely force all rows above them forever.",
+        "Contains Extrementhusiast's p=9 pattern (#68) as F_0 = (ABC)^Z, plus an infinite periodic family F_k = (A^{k+1} B C)^Z of minimal horizontal period 9 + 3k (starting with the newly discovered 12x3 agar F_1 = (AABC)^Z) and uncountably many aperiodic self-forcing agars.",
+        "Refutes Ilkka Törmä's #570 single-bad-pattern condition (and any finite set of periodic bad patterns) for EVERY N >= 1.",
+        "Every finite run of Sigma_+ still erodes cleanly to empty space (e.g., all 81 start/end phase pairs of B_+ cap within PAD=4; 3x24 patch of F_1 stabilizes inside a 44x27 finite still life of pop 394; AAAABBBCCC caps in K=5 rows)."
+      ]
+    },
+    "exhaustive_periodic_census_p1_to_p12": {
+      "total_canonical_strips_tested": 346771,
+      "by_period": {
+        "p1": {
+          "canonical_extendable": 3,
+          "uncappable_any_mult": 0,
+          "note": "all cap with K<=2, mult<=3"
+        },
+        "p2": {
+          "canonical_extendable": 5,
+          "uncappable_any_mult": 0,
+          "note": "all cap with K<=2, mult<=3"
+        },
+        "p3": {
+          "canonical_extendable": 17,
+          "uncappable_any_mult": 0,
+          "note": "all cap with K<=3, mult<=2"
+        },
+        "p4": {
+          "canonical_extendable": 28,
+          "uncappable_any_mult": 0,
+          "max_K_mult1": "<=6"
+        },
+        "p5": {
+          "canonical_extendable": 78,
+          "uncappable_any_mult": 0,
+          "max_K_mult1": "<=6"
+        },
+        "p6": {
+          "canonical_extendable": 265,
+          "uncappable_any_mult": 0,
+          "max_K_mult1": "<=6"
+        },
+        "p7": {
+          "canonical_extendable": 625,
+          "uncappable_any_mult": 0,
+          "max_K_mult1": "<=6"
+        },
+        "p8": {
+          "canonical_extendable": 2094,
+          "uncappable_any_mult": 0,
+          "exact_min_K_hist": {
+            "0": 86,
+            "1": 289,
+            "2": 678,
+            "3": 788,
+            "4": 233,
+            "5": 20,
+            "6": 0
+          }
+        },
+        "p9": {
+          "canonical_extendable": 6839,
+          "uncappable_any_mult": 1,
+          "uncappable_strips": [
+            "F_0 = (ABC)^Z (Extrementhusiast #68)"
+          ],
+          "all_others_K": "<=6"
+        },
+        "p10": {
+          "canonical_extendable": 21476,
+          "uncappable_any_mult": 0,
+          "all_others_K": "<=6"
+        },
+        "p11": {
+          "canonical_1up1down_checked": 71908,
+          "uncappable_any_mult": 0,
+          "all_extendable_K": "<=6"
+        },
+        "p12": {
+          "canonical_1up1down_checked": 243441,
+          "uncappable_any_mult": 3,
+          "uncappable_strips": [
+            "3 row-pairs of F_1 = (AABC)^Z"
+          ],
+          "all_others_K": "<=6 (1 needed K<=10)"
+        }
+      },
+      "conclusion": "Every single uncappable periodic strip up to horizontal period p=12 belongs to our 9-state regular shift Sigma_+ U Sigma_-."
+    },
+    "automaton_and_game_experiments": {
+      "L0_NFA_states": {
+        "K0": 16,
+        "K1": 51,
+        "K2": 190,
+        "K3": 692,
+        "K4": 2475,
+        "K5": 9098,
+        "K6": 33181
+      },
+      "shortest_Lbi13_minus_L0": {
+        "K1": {
+          "len": 3,
+          "strip": "..O / OOO"
+        },
+        "K2": {
+          "len": 5,
+          "strip": ".O.OO / ...OO"
+        },
+        "K3": {
+          "len": 6,
+          "strip": "O.O.OO / ....OO"
+        },
+        "K4": {
+          "len": 8,
+          "strip": "..O.O.OO / ......OO"
+        },
+        "K5": {
+          "len": 12,
+          "strip": "OO.O.OO...OO / .O....O.O.OO (caps in K=6)"
+        },
+        "K6": {
+          "no_counterexample_up_to_len": 12,
+          "bfs_limit_hit_at_depth": 13,
+          "visited": 400000
+        }
+      },
+      "sim_game_lookahead_0": "Duplicator loses 0-lookahead simulation game on L_bi(1,2) vs L_0(6) and L_cap(4) in 6 iterations; positive lookahead or full NFA inclusion for K=6 with Sigma_+- remains computationally open."
+    }
+  },
+  "lean4_formalization": {
+    "path": "still_life_finitization/lean4/StillLifeFinitization.lean",
+    "build_status": "PASS (lake build succeeded, 0 errors, 0 warnings, 0 sorry)",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "proved_theorems": [
+      "tileGrid_isStillLife",
+      "sigmaPlus_row_unique",
+      "sigmaPlus_forced_forever",
+      "periodicSeq_isSigmaPlus",
+      "periodicFamily_forced_forever",
+      "periodicFamily_not_dead_on_row",
+      "F1_not_period9_on_row"
+    ]
+  }
+}

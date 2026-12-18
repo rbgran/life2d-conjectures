@@ -1,0 +1,137 @@
+{
+  "conjecture": "Maximum average density of a doubly-periodic oscillating agar in Conway's Game of Life (B3/S23) is <= 1/2",
+  "scope": "All doubly-periodic B3/S23 space-time evolutions of any spatial periods X, Y >= 1 and any temporal period T >= 1 (including still lifes T = 1 and oscillating agars of arbitrary period T >= 2; also holds for all space-time translation-invariant measures of B3/S23).",
+  "prior_bounds": [
+    {
+      "author": "Hartmut Holzwart (1992)",
+      "fraction": "8/13",
+      "decimal": 0.6153846153846154,
+      "status": "proved"
+    },
+    {
+      "author": "400spartans (Dec 2023, t=3180 #309)",
+      "fraction": "17/28",
+      "decimal": 0.6071428571428571,
+      "status": "proved"
+    },
+    {
+      "author": "amling (Jan 2024, t=3180 #317)",
+      "fraction": "1176/2087",
+      "decimal": 0.5634882606612363,
+      "status": "proved"
+    },
+    {
+      "author": "LuveelVoom / AI-assisted (Sep 2026, t=3180 #543, 3x3x2)",
+      "fraction": "16/31",
+      "decimal": 0.5161290322580645,
+      "status": "unverified in thread"
+    },
+    {
+      "author": "LuveelVoom / AI-assisted (Sep 2026, t=3180 #543, 3x4x2)",
+      "fraction": "5146199/10000000",
+      "decimal": 0.5146199,
+      "status": "unverified in thread"
+    }
+  ],
+  "certified_bounds": [
+    {
+      "window": "3x3x2",
+      "cells_per_gen": 9,
+      "generations": 2,
+      "reachable_windows": 87851,
+      "symmetry_group": "D4",
+      "symmetry_orbits": 11741,
+      "lp_optimum": {
+        "numerator": 16,
+        "denominator": 31,
+        "decimal": 0.5161290322580645
+      },
+      "lp_solve_seconds": 0.98,
+      "certified_exact_bound": {
+        "numerator": 1290323,
+        "denominator": 2500000,
+        "unreduced": "5161292/10000000",
+        "decimal": 0.5161292
+      },
+      "gap_to_lp_optimum": 1.6774193545288085e-7,
+      "lean4_theorem": "AgarDensity.agar_density_bound_3x3x2",
+      "lean4_file": "lean4/AgarDensity/Bound3x3x2.lean",
+      "lean4_build_seconds": 11,
+      "lean4_sorry_count": 0,
+      "lean4_verification_method": "kernel proof of torus telescoping + native_decide over row-by-row reachability"
+    },
+    {
+      "window": "3x4x2",
+      "cells_per_gen": 12,
+      "generations": 2,
+      "reachable_windows": 2175813,
+      "symmetry_group": "D2",
+      "symmetry_orbits": 547016,
+      "lp_optimum": {
+        "numerator": 88,
+        "denominator": 171,
+        "decimal": 0.5146198830409356
+      },
+      "lp_solve_seconds": 686.45,
+      "certified_exact_bound": {
+        "numerator": 102923979,
+        "denominator": 200000000,
+        "unreduced": "102923979/200000000",
+        "decimal": 0.514619895
+      },
+      "gap_to_lp_optimum": 1.1959064405431263e-8,
+      "beats_16_31": true,
+      "beats_5146199_1e7": true,
+      "lean4_theorem": "AgarDensity.agar_density_bound_3x4x2",
+      "lean4_file": "lean4/AgarDensity/Bound3x4x2.lean",
+      "lean4_build_seconds": 320,
+      "lean4_sorry_count": 0,
+      "lean4_verification_method": "kernel proof of torus telescoping + native_decide over row-by-row reachability"
+    }
+  ],
+  "diagnostic_windows": [
+    {
+      "window": "3x3 (t=0) + 3x3 (t=1) + plus5 (t=2)",
+      "reachable_windows": 1101883,
+      "symmetry_group": "D4",
+      "symmetry_orbits": 141276,
+      "lp_optimum": {
+        "numerator": 16,
+        "denominator": 31,
+        "decimal": 0.5161290322580645
+      },
+      "lp_solve_seconds": 35.54,
+      "finding": "Adding a 3rd generation on the 5-cell plus does not tighten 16/31; spatial width is the active bottleneck."
+    },
+    {
+      "window": "oct12x2 (4x4 minus 4 corners x 2 gens)",
+      "reachable_windows": 3133217,
+      "symmetry_group": "D4",
+      "symmetry_orbits": 393462,
+      "lp_optimum": {
+        "numerator": 19,
+        "denominator": 36,
+        "decimal": 0.5277777777777778
+      },
+      "lp_solve_seconds": 299.48,
+      "finding": "Weaker than 3x3x2 because oct12 contains no complete 3x3 neighborhood (no cell at t=1 is fully determined by t=0)."
+    },
+    {
+      "window": "4x4 (t=0) + 2x2 (t=1)",
+      "reachable_windows": 65536,
+      "symmetry_group": "D4",
+      "symmetry_orbits": 8548,
+      "lp_optimum": {
+        "numerator": 134,
+        "denominator": 241,
+        "decimal": 0.5560165975103735
+      },
+      "lp_solve_seconds": 0.61,
+      "finding": "Weaker than 3x3x2 because time-stationarity (t=0 == t=1) is restricted to only a 2x2 square."
+    }
+  ],
+  "lean4_toolchain": "leanprover/lean4:v4.37.1",
+  "lean4_build_status": "passed",
+  "lean4_sorry_count": 0,
+  "standalone_python_verifier": "verify_bound.py"
+}

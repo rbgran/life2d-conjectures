@@ -1,0 +1,6 @@
+name = "still_life_finitization"
+version = "0.1.0"
+defaultTargets = ["StillLifeFinitization"]
+
+[[lean_lib]]
+name = "StillLifeFinitization"

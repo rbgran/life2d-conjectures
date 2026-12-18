@@ -1,0 +1,7 @@
+name = "line_dieout"
+version = "0.1.0"
+defaultTargets = ["LineDieout"]
+precompileModules = true
+
+[[lean_lib]]
+name = "LineDieout"

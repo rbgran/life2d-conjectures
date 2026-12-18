@@ -1,0 +1,55 @@
+{
+  "conjecture": "ConwayLife t=3180 #324: max density of non-venetian-blinds phoenix phases = 1/4",
+  "status": "disproved",
+  "counterexamples": [
+    {
+      "name": "agar1",
+      "torus": "7x14",
+      "period": 2,
+      "phoenix": true,
+      "population_per_phase": 28,
+      "density": "28/98 = 2/7",
+      "density_decimal": 0.2857142857142857,
+      "phases_venetian_blinds": false
+    },
+    {
+      "name": "agar2",
+      "torus": "7x14",
+      "period": 2,
+      "phoenix": true,
+      "population_per_phase": 28,
+      "density": "28/98 = 2/7",
+      "density_decimal": 0.2857142857142857,
+      "phases_venetian_blinds": false
+    }
+  ],
+  "denser_non_vb_phoenix_found": false,
+  "bound_3x3x2": {
+    "certificate": "cert33_int.json / cert33_tables.json",
+    "D": 12,
+    "max_score": 54,
+    "bound_score": 54,
+    "statement": "2 * liveCount <= X*Y*T for every doubly-periodic phoenix agar (average density <= 1/2)",
+    "tight": true
+  },
+  "lean4": {
+    "toolchain": "leanprover/lean4:v4.37.1",
+    "mathlib": false,
+    "build": "exit 0, 0 errors, 0 warnings, 0 sorry",
+    "theorems": [
+      "phoenix_density_bound_3x3x2",
+      "agar1_model_valid",
+      "agar2_model_valid",
+      "agar1_model_phoenix",
+      "agar2_model_phoenix",
+      "agar1_model_pop",
+      "agar2_model_pop",
+      "agar1_not_vb",
+      "agar2_not_vb",
+      "agars_distinct",
+      "density_gt_quarter"
+    ],
+    "axioms": "propext, Classical.choice, Quot.sound, native_decide axioms"
+  },
+  "python_verifier": "verify.py: ALL CHECKS PASSED"
+}

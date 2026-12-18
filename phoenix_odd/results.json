@@ -1,0 +1,128 @@
+{
+  "conjecture_503": {
+    "status": "disproved",
+    "thread_counterexample": {
+      "post": "#505",
+      "author": "hotdogPi",
+      "pop": 75,
+      "bbox": "43x18",
+      "period": 2,
+      "verified_in_lean4": true
+    },
+    "new_counterexample": {
+      "pop": 63,
+      "bbox": "23x18",
+      "period": 2,
+      "symmetry": "D2_vertical",
+      "connected_components": 1,
+      "rle": "3bo15bo$3bobo11bobo$bo19bo$6b2o7b2o$2o19b2o$7bo7bo$2bobo4bo3bo4bobo$4bo4bo3bo4bo$6b2o3bo3b2o$$3bobo2bobobobo2bobo$3bo4bo5bo4bo$bo19bo$6b2o7b2o$2o19b2o$6bo9bo$2bobo13bobo$4bo13bo!",
+      "verified_in_lean4": true,
+      "theorem": "PhoenixOdd.oddPhoenix63_valid"
+    },
+    "sat_lower_bounds": {
+      "d2_vertical_unsat_boxes": [
+        "11x11",
+        "13x13",
+        "15x15",
+        "17x17",
+        "19x19",
+        "19x21",
+        "21x17",
+        "21x19",
+        "21x21",
+        "23x17"
+      ],
+      "d2_vertical_23x19_min_pop": 63,
+      "d2_diagonal_unsat_boxes": [
+        "12x12",
+        "14x14",
+        "16x16",
+        "18x18",
+        "20x20"
+      ],
+      "asymmetric_unsat_boxes": [
+        "14x14",
+        "16x16",
+        "17x17"
+      ]
+    },
+    "structural_theorems": [
+      "PhoenixOdd.p2_phoenix_constant_pop",
+      "PhoenixOdd.p2_phoenix_c2_even_pop"
+    ],
+    "record_counterexample_39": {
+      "pop": 39,
+      "bbox": "16x18",
+      "period": 2,
+      "symmetry": "asymmetric",
+      "rle": "11bo$11bobo$9bo$14b2o$8b2o$3bo10bo$3bobobo4bo$bo8bobo$6bobo$2o7bo$6b2o3bo$2bobo6bobo$4bo3bo$14b2o$8b2o$14bo$10bobo$12bo!",
+      "verified_in_lean4": true,
+      "theorem": "PhoenixOdd.oddPhoenix39_valid"
+    }
+  },
+  "conjecture_261_263": {
+    "status": "finite_case_settled_in_literature_p1_p3_p5_infinite_formally_verified_in_lean4",
+    "lean4_theorems": [
+      {
+        "name": "PhoenixOdd.no_p1_phoenix",
+        "scope": "finite_and_infinite",
+        "axioms": []
+      },
+      {
+        "name": "PhoenixOdd.no_p3_phoenix",
+        "scope": "finite_and_infinite",
+        "patch_radius": 5,
+        "lrat_steps": 26851
+      },
+      {
+        "name": "PhoenixOdd.p5_no_heavy_2x2",
+        "scope": "finite_and_infinite",
+        "patch_radius": 5,
+        "lrat_steps": 19170
+      },
+      {
+        "name": "PhoenixOdd.no_p5_phoenix",
+        "scope": "finite_and_infinite",
+        "d4_orbits": {
+          "orb0_r5": 5,
+          "orb1": "direct_from_p5_no_heavy_2x2",
+          "orb2_r5": 5,
+          "orb3_r5": 18243,
+          "orb4_r6": 25243,
+          "orb5_r6": 28922,
+          "orb6_r6": 86105,
+          "orb7_r6": 58019,
+          "orb8_r5": 17824,
+          "orb9_r5": 120
+        }
+      }
+    ],
+    "p7_partial_sat_results": {
+      "heavy_2x2_r5": "UNSAT (16.04s)",
+      "orbits_unsat_at_r5": [
+        0,
+        1,
+        2,
+        9
+      ],
+      "orbits_sat_at_r5": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    }
+  },
+  "lean4_build": {
+    "path": "phoenix_odd/lean4",
+    "toolchain": "leanprover/lean4:v4.37.1",
+    "mathlib": false,
+    "clean_build_seconds": 44.5,
+    "jobs": 33,
+    "errors": 0,
+    "warnings": 0,
+    "sorry_count": 0
+  }
+}

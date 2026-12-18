@@ -1,0 +1,48 @@
+{
+  "conjecture": "B34/S23 has only 5 still lifes (ConwayLife t=3180 #19 by praosylen, #357 by Supersuthiastic; originally Tropylium 2014, forum t=1528)",
+  "five_known": {
+    "block": 4,
+    "boat": 5,
+    "ship": 6,
+    "beehive": 6,
+    "long_ship": 8
+  },
+  "interpretation": "'Only 5' must mean 5 strict/8-connected still lifes up to D4 and translation: well-separated unions of them are still lifes (proved in Lean: still_append_of_separated), so there are infinitely many finite still lifes as constellations.",
+  "not_still_lifes_in_B34S23": [
+    "tub",
+    "loaf",
+    "pond",
+    "long boat"
+  ],
+  "sat_search": {
+    "solver": "CaDiCaL 1.9.5 via python-sat",
+    "encoding": "still-life constraints on W x H box plus halo; pattern touches all four borders (exact bounding box); 8-connectivity via root + decreasing level numbers; all placements of the 5 known still lifes (all D4 images) excluded as exact matches",
+    "boxes": "all W x H with 2<=W,H<=14",
+    "instances": 169,
+    "satisfiable": 0,
+    "max_seconds": 139.85987496376038,
+    "conclusion": "No 8-connected B34/S23 still life other than block, boat, ship, beehive, long ship has bounding box within 14x14."
+  },
+  "bruteforce_check": "Independent Python enumeration of all still lifes inside 4x4 boxes found exactly the 5 known classes.",
+  "observations": [
+    "No finite B34/S23 still life (connected or not) inside a 14x14 box contains three orthogonally consecutive live cells (SAT UNSAT); the known five have orthogonal runs of length at most 2.",
+    "Three orthogonally consecutive live cells are locally consistent in windows of radius up to 6 with free boundary, so any obstruction is non-local / uses finiteness and the outer boundary.",
+    "Three diagonally consecutive live cells do occur (e.g. long ship).",
+    "Infinite stable wicks exist (Tropylium), so the finiteness hypothesis is essential."
+  ],
+  "lean4": {
+    "path": "b34s23_still_lifes/lean4",
+    "toolchain": "leanprover/lean4:v4.37.1, no Mathlib",
+    "build": "lake clean && lake build: success, 0 errors, 0 warnings, 0 sorry",
+    "theorems": {
+      "block_still/boat_still/ship_still/beehive_still/longship_still": "the five known patterns are B34/S23 still lifes",
+      "tub_not_still/loaf_not_still/pond_not_still/longboat_not_still": "these Life still lifes are not B34/S23 still lifes",
+      "dead_outside_halo": "dead cells outside the halo have 0 live neighbours",
+      "still_append_of_separated": "union of two well-separated (Chebyshev distance >= 3) still lifes is a still life",
+      "no_three_on_top_row": "on a topmost row of a still life, no three horizontally consecutive live cells"
+    },
+    "axioms": "all listed theorems: [propext, Classical.choice, Quot.sound]"
+  },
+  "status": "PARTIAL: full conjecture (every finite still life is a well-separated union of the five) is NOT proved; SAT supports it up to 14x14 bounding boxes.",
+  "prior_claim": "g0t0 posted on forum t=1528 (Sep 25, 2026) a claimed proof sketch 'by enumerating all the case (about 30)'; no complete write-up was visible."
+}

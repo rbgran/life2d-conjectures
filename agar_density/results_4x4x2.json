@@ -1,0 +1,71 @@
+{
+  "result": "New certified B3/S23 oscillating-agar density upper bound",
+  "theorem": "AgarDensity.agar_density_bound_4x4x2",
+  "statement": "100000000 * agar.liveCount <= 51034547 * (X * Y * T) for every doubly-periodic B3/S23 agar, all X,Y,T >= 1",
+  "certified_bound": {
+    "numerator": 51034547,
+    "denominator": 100000000,
+    "decimal": 0.51034547
+  },
+  "previous_certified_bound_3x4x2": {
+    "numerator": 102923979,
+    "denominator": 200000000,
+    "decimal": 0.514619895
+  },
+  "previous_lp_optimum_3x4x2": "88/171",
+  "improvement_vs_88_171": 0.004274413040935676,
+  "window": "4x4x2",
+  "reachable_windows_4x4x2": 102964499,
+  "lp_optimum_4x4x2": {
+    "fraction": "74/145",
+    "decimal": 0.5103448275862069,
+    "evidence": "exact rational primal certificate (418 windows, weights multiples of 1/580) gives >= 74/145; column-generation dual gives about 74/145 numerically"
+  },
+  "geometries": [
+    {
+      "window": "3x3x2",
+      "reachable": 87851,
+      "lp_optimum": "16/31"
+    },
+    {
+      "window": "3x4x2",
+      "reachable": 2175813,
+      "lp_optimum": "88/171"
+    },
+    {
+      "window": "(4x4,3x3)",
+      "reachable": 1316672,
+      "lp_optimum": null
+    },
+    {
+      "window": "(4x4,3x4)",
+      "reachable": 8292399,
+      "lp_optimum": null
+    },
+    {
+      "window": "3x5x2",
+      "reachable": 51374847,
+      "lp_optimum": null
+    },
+    {
+      "window": "4x4x2",
+      "reachable": 102964499,
+      "lp_optimum": "74/145"
+    }
+  ],
+  "lean4": {
+    "version": "4.37.1",
+    "build": "passed",
+    "errors": 0,
+    "warnings": 0,
+    "sorry": 0,
+    "axioms": "propext, Classical.choice, Quot.sound, native_decide axioms, bv_decide axioms; no sorryAx"
+  },
+  "python_verifier": {
+    "file": "verify_4x4x2.py",
+    "unique_reachable": 102964499,
+    "violations": 0,
+    "max_score": 51034547,
+    "seconds": 691.2
+  }
+}

@@ -1,0 +1,22 @@
+# Lean build artifacts
+.lake/
+*.olean
+*.ilean
+*.trace
+
+# Python
+__pycache__/
+*.pyc
+
+# Solver / search scratch (not tracked)
+*.drat
+*.cnf
+*.npy
+*.npz
+*.bin
+*.bitset
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
