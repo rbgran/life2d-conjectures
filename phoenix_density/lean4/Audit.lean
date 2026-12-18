@@ -15,5 +15,14 @@ import PhoenixDensity
 #print axioms PhoenixDensity.agar1_not_vb
 #print axioms PhoenixDensity.agar2_not_vb
 #print axioms PhoenixDensity.agars_distinct
+#print axioms PhoenixDensity.agars_inequivalent_d4_shift
 #print axioms PhoenixDensity.agar1_period2
 #print axioms PhoenixDensity.density_gt_quarter
+#print axioms PhoenixDensity.PeriodicAgar.p2_phoenix_phasePop_eq
+#print axioms PhoenixDensity.PeriodicAgar.p2_phoenix_liveCount_eq
+#print axioms PhoenixDensity.PeriodicAgar.isGlobalVB_of_hasVB34ST
+#print axioms PhoenixDensity.PeriodicAgar.noVB34ST_of_not_isGlobalVB
+#print axioms PhoenixDensity.p2_phoenix_density_bound_of_not_vb
+#print axioms PhoenixDensity.p2_phoenix_phase_density_bound_of_not_vb
+#print axioms PhoenixDensity.agar1_model_not_globalVB
+#print axioms PhoenixDensity.agar2_model_not_globalVB

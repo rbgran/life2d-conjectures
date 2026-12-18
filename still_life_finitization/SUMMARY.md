@@ -24,15 +24,17 @@ Let `Σ_+ = (A⁺ B⁺ C⁺)^ℤ` be the shift of bi-infinite sequences over `{A
 
 We proved **formally in Lean 4 (zero `sorry`, core axioms only)**:
 1. **Uncountable `4/9`-density still-life shift (`tileGrid_isStillLife`):** For *every* `seq : ℤ → {A, B, C}` (all `3^ℤ` sequences), `tileGrid seq` is a valid full-plane `B3/S23` still life. Every `3 × 3` window has total weight `1 + 1 + 2 = 4`, so every live cell has 3 live neighbors (`S3`) and every dead cell has 4 (`≠ B3`).
-2. **Deterministic upward self-forcing (`sigmaPlus_row_unique`, `sigmaPlus_forced_forever`):** For *every* `seq ∈ Σ_+`, any upward half-plane still-life extension `g` agreeing with `tileGrid seq` on two consecutive rows `(0, 1)` **must equal `tileGrid seq` on every row `y ≥ 0` forever**.
-3. **Infinite periodic family `F_k` & refutation of Törmä #570 (`periodicSeq_isSigmaPlus`, `periodicFamily_forced_forever`, `periodicFamily_not_dead_on_row`, `F1_not_period9_on_row`):**
+2. **Deterministic upward self-forcing on bi-infinite rows (`sigmaPlus_row_unique`, `sigmaPlus_forced_forever`):** For *every* `seq ∈ Σ_+`, any upward half-plane still-life extension `g` agreeing with `tileGrid seq` on two consecutive rows `(0, 1)` **must equal `tileGrid seq` on every row `y ≥ 0` forever**.
+3. **Infinite periodic family `F_k` (`periodicSeq_isSigmaPlus`, `periodicFamily_forced_forever`, `periodicFamily_not_dead_on_row`, `F1_not_period9_on_row`):**
    - Setting `F_k = (A^{k+1} B C)^ℤ` gives an infinite family of deterministically self-forcing periodic agars of minimal horizontal period `9 + 3k` and vertical period `3`:
      - `k = 0` (`p = 9`, `ABC`): Extrementhusiast's #68 pattern `B_+`.
      - `k = 1` (`p = 12`, `AABC`): **Newly discovered `12 × 3` one-way self-forcing agar** (`OO..O..OO... / .OO.OO...OO. / ...O..OO..OO`), self-forcing upward with erosion slope `-1/4`, cappable downward!
      - `k = 2, 3, ...` (`p = 15, 18, ...`), plus uncountably many aperiodic self-forcing strips in `Σ_+`.
-   - Therefore, **no `N ≥ 1` exists** for which Törmä's #570 condition holds with Extrementhusiast's `p = 9` pattern `B_±` — nor with **any finite set of periodic bad patterns**!
+4. **Finite-strip upward forcing cone & complete finite-strip refutation of Törmä #570 (`boundedSigmaPlus_row_unique`, `boundedSigmaPlus_finiteStrip_forced`, `periodicFamily_finiteStrip_forced`, `torma570_finiteStrip_refuted`, `torma570_refuted`):**
+   - For every `M`-bounded sequence `seq ∈ Σ_+(M)` (where every `M`-block interval contains `A → B`, `B → C`, and `C → A`), any `N`-step upward still-life extension of the *finite* height-2 strip `[3L, 3R) × {0, 1}` is uniquely forced on the interior cone `[3(L + NM), 3(R - N(M + 1))) × {N, N + 1}`.
+   - Specializing to phase-aligned `F_1` (`M = 4`), for **every** `N : Nat` there exists a finite height-2 horizontal strip of width `W = 27N + 12` that extends to a full-plane `B3/S23` still life, yet in **every** `N`-step upward still-life extension on `[0, W)`, its forced `12`-column interior window `[12N, 12N + 12)` on the top two rows `{N, N + 1}` is not period-9 and has 6 consecutive non-dead columns (whereas every 5 consecutive columns of `B_+` or `B_-` contain a dead column `00`), proving `∀ N : Nat, ¬ Torma570Condition N`!
 
-### Discovery B: Exhaustive Periodic Census (`p = 1..12`, 346,771 Canonical Strips) & Refined Törmä Condition
+### Discovery B: Exhaustive Periodic Census (`p = 1..12`, 346,771 Canonical Strips, External C + CaDiCaL Computation) & Refined Törmä Condition
 
 We exhaustively enumerated and tested all **346,771** canonical extendable height-2 periodic strips of horizontal periods `p = 1..12` using a C necklace/transfer-matrix enumerator + 8-core incremental CaDiCaL (`cadical195`):
 

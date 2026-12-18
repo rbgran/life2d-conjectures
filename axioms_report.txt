@@ -17,6 +17,11 @@ Generated in the assembled repository after `bash verify_all.sh`.
 'StillLifeFinitization.periodicFamily_forced_forever' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StillLifeFinitization.periodicFamily_not_dead_on_row' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StillLifeFinitization.F1_not_period9_on_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StillLifeFinitization.boundedSigmaPlus_row_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StillLifeFinitization.boundedSigmaPlus_finiteStrip_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StillLifeFinitization.periodicFamily_finiteStrip_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StillLifeFinitization.torma570_finiteStrip_refuted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StillLifeFinitization.torma570_refuted' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 ## agar_density
 'AgarDensity.agar_density_bound_3x3x2' depends on axioms: [propext, Classical.choice, Quot.sound,
@@ -33,11 +38,22 @@ Generated in the assembled repository after `bash verify_all.sh`.
   all_phx33_novb_cert, mask3NV_sound_bot, mask3NV_sound_top  (native_decide)]
 'PhoenixDensity.p2_phoenix_density_bound_3x4x2_novb' depends on axioms: [propext, Classical.choice, Quot.sound,
   all_p2_3x4x2_cert, mask3P2_sound_bot, mask3P2_sound_top, reach34_sound  (native_decide)]
+'PhoenixDensity.PeriodicAgar.p2_phoenix_phasePop_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PhoenixDensity.PeriodicAgar.p2_phoenix_liveCount_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PhoenixDensity.PeriodicAgar.isGlobalVB_of_hasVB34ST' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PhoenixDensity.PeriodicAgar.noVB34ST_of_not_isGlobalVB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PhoenixDensity.p2_phoenix_density_bound_of_not_vb' depends on axioms: [propext, Classical.choice, Quot.sound,
+  all_p2_3x4x2_cert, mask3P2_sound_bot, mask3P2_sound_top, reach34_sound  (native_decide)]
+'PhoenixDensity.p2_phoenix_phase_density_bound_of_not_vb' depends on axioms: [propext, Classical.choice, Quot.sound,
+  all_p2_3x4x2_cert, mask3P2_sound_bot, mask3P2_sound_top, reach34_sound  (native_decide)]
 'PhoenixDensity.agar1_model_phoenix' depends on axioms: [propext, Classical.choice, native_decide]
 'PhoenixDensity.agar2_model_phoenix' depends on axioms: [propext, Classical.choice, native_decide]
 'PhoenixDensity.agar1_not_vb' depends on axioms: [propext, Classical.choice, native_decide]
 'PhoenixDensity.agar2_not_vb' depends on axioms: [propext, Classical.choice, native_decide]
+'PhoenixDensity.agar1_model_not_globalVB' depends on axioms: [propext, Classical.choice, Quot.sound, agar1_model_valid (native_decide)]
+'PhoenixDensity.agar2_model_not_globalVB' depends on axioms: [propext, Classical.choice, Quot.sound, agar2_model_valid (native_decide)]
 'PhoenixDensity.agars_distinct' depends on axioms: [propext, Classical.choice, native_decide]
+'PhoenixDensity.agars_inequivalent_d4_shift' depends on axioms: [propext, Classical.choice, Quot.sound, agar12_inequiv_certs (native_decide)]
 'PhoenixDensity.density_gt_quarter' does not depend on any axioms
 
 ## phoenix_odd

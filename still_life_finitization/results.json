@@ -168,7 +168,16 @@
       "periodicSeq_isSigmaPlus",
       "periodicFamily_forced_forever",
       "periodicFamily_not_dead_on_row",
-      "F1_not_period9_on_row"
+      "F1_not_period9_on_row",
+      "boundedSigmaPlus_row_unique",
+      "boundedSigmaPlus_finiteStrip_forced",
+      "periodicSeq_isBoundedSigmaPlus",
+      "periodicFamily_finiteStrip_forced",
+      "Bplus_has_dead_in_5",
+      "Bminus_has_dead_in_5",
+      "DeadOrBpmPrefix_has_dead_in_5",
+      "torma570_finiteStrip_refuted",
+      "torma570_refuted"
     ]
   }
 }

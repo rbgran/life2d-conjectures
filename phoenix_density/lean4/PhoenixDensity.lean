@@ -2,3 +2,4 @@ import PhoenixDensity.Bound3x3x2
 import PhoenixDensity.Bound3x3x2NoVB
 import PhoenixDensity.Bound3x4x2P2
 import PhoenixDensity.Counterexample
+import PhoenixDensity.Rigidity

@@ -154,5 +154,100 @@ theorem agar2_model_pop :
     (mkAgar agar2A agar2B agar2_model_valid).phasePop ⟨0, by decide⟩ = 28 ∧
     (mkAgar agar2A agar2B agar2_model_valid).phasePop ⟨1, by decide⟩ = 28 := by native_decide
 
+/-! ## Full Euclidean D4 + ℤ²-Translation + Phase-Swap Inequivalence -/
+
+/-- Infinite-plane ℤ² configuration tiled by a 7×14 torus phase `g`. -/
+def planeCell (g : List Nat) (x y : Int) : Bool :=
+  cellAt g (x % 7).toNat (y % 14).toNat
+
+/-- Action of all 8 symmetries of the square lattice ℤ² (dihedral group D4). -/
+def actD4 (sym : Fin 8) (x y : Int) : Int × Int :=
+  match sym.val with
+  | 0 => (x, y)
+  | 1 => (-y, x)
+  | 2 => (-x, -y)
+  | 3 => (y, -x)
+  | 4 => (-x, y)
+  | 5 => (x, -y)
+  | 6 => (y, x)
+  | _ => (-y, -x)
+
+private def anyLt : (n : Nat) → (Nat → Bool) → Bool
+  | 0, _ => false
+  | n + 1, p => anyLt n p || p n
+
+private theorem anyLt_spec (n : Nat) (p : Nat → Bool) (h : anyLt n p = true) :
+    ∃ i, i < n ∧ p i = true := by
+  induction n with
+  | zero => simp [anyLt] at h
+  | succ n ih =>
+    simp only [anyLt, Bool.or_eq_true] at h
+    rcases h with h1 | h2
+    · rcases ih h1 with ⟨i, hi, hp⟩
+      exact ⟨i, by omega, hp⟩
+    · exact ⟨n, by omega, h2⟩
+
+private theorem planeCell_shift_mod14 (g : List Nat) (u v dx dy : Int) :
+    planeCell g (u + dx) (v + dy) = planeCell g (u + (dx % 14)) (v + (dy % 14)) := by
+  unfold planeCell cellAt rowAt
+  have hx : ((u + dx) % 7).toNat % 7 = ((u + (dx % 14)) % 7).toNat % 7 := by omega
+  have hy : ((v + dy) % 14).toNat % 14 = ((v + (dy % 14)) % 14).toNat % 14 := by omega
+  rw [hx, hy]
+
+def phasesInequivMod14 (p1 p2 : List Nat) : Bool :=
+  allLt 8 (fun s =>
+    allLt 14 (fun rx =>
+      allLt 14 (fun ry =>
+        anyLt 14 (fun x =>
+          anyLt 14 (fun y =>
+            let sym : Fin 8 := ⟨s % 8, Nat.mod_lt _ (by decide)⟩
+            let pt := actD4 sym (x : Int) (y : Int)
+            planeCell p1 (x : Int) (y : Int) != planeCell p2 (pt.1 + (rx : Int)) (pt.2 + (ry : Int)))))))
+
+private theorem phasesInequivMod14_sound {p1 p2 : List Nat}
+    (hok : phasesInequivMod14 p1 p2 = true) (sym : Fin 8) (dx dy : Int) :
+    ∃ x y : Int, planeCell p1 x y ≠ planeCell p2 ((actD4 sym x y).1 + dx) ((actD4 sym x y).2 + dy) := by
+  let rx : Nat := (dx % 14).toNat
+  let ry : Nat := (dy % 14).toNat
+  have hrx : rx < 14 := by omega
+  have hry : ry < 14 := by omega
+  have h1 := allLt_spec 8 _ hok sym.val sym.isLt
+  have h2 := allLt_spec 14 _ h1 rx hrx
+  have h3 := allLt_spec 14 _ h2 ry hry
+  rcases anyLt_spec 14 _ h3 with ⟨x, _, hx⟩
+  rcases anyLt_spec 14 _ hx with ⟨y, _, hy⟩
+  dsimp only at hy
+  have hsym : (⟨sym.val % 8, Nat.mod_lt _ (by decide)⟩ : Fin 8) = sym := by
+    apply Fin.ext; exact Nat.mod_eq_of_lt sym.isLt
+  rw [hsym] at hy
+  have hne : planeCell p1 (x : Int) (y : Int) ≠
+      planeCell p2 ((actD4 sym (x : Int) (y : Int)).1 + (rx : Int))
+                   ((actD4 sym (x : Int) (y : Int)).2 + (ry : Int)) := by
+    simpa [bne_iff_ne] using hy
+  refine ⟨(x : Int), (y : Int), ?_⟩
+  rw [planeCell_shift_mod14 p2 (actD4 sym (x : Int) (y : Int)).1 (actD4 sym (x : Int) (y : Int)).2 dx dy]
+  have hrx_eq : (rx : Int) = dx % 14 := by dsimp only [rx]; omega
+  have hry_eq : (ry : Int) = dy % 14 := by dsimp only [ry]; omega
+  rwa [← hrx_eq, ← hry_eq]
+
+theorem agar12_inequiv_certs :
+    phasesInequivMod14 agar1A agar2A = true ∧
+    phasesInequivMod14 agar1A agar2B = true ∧
+    phasesInequivMod14 agar1B agar2A = true ∧
+    phasesInequivMod14 agar1B agar2B = true := by native_decide
+
+/-- `agar1` and `agar2` are genuinely inequivalent doubly-periodic patterns on ℤ²:
+    under EVERY dihedral symmetry `sym ∈ D4`, EVERY translation `(dx, dy) ∈ ℤ²`,
+    and ALL four phase pairings `{A, B} × {A, B}`, the two tilings differ at some cell. -/
+theorem agars_inequivalent_d4_shift (sym : Fin 8) (dx dy : Int) :
+    (∃ x y : Int, planeCell agar1A x y ≠ planeCell agar2A ((actD4 sym x y).1 + dx) ((actD4 sym x y).2 + dy)) ∧
+    (∃ x y : Int, planeCell agar1A x y ≠ planeCell agar2B ((actD4 sym x y).1 + dx) ((actD4 sym x y).2 + dy)) ∧
+    (∃ x y : Int, planeCell agar1B x y ≠ planeCell agar2A ((actD4 sym x y).1 + dx) ((actD4 sym x y).2 + dy)) ∧
+    (∃ x y : Int, planeCell agar1B x y ≠ planeCell agar2B ((actD4 sym x y).1 + dx) ((actD4 sym x y).2 + dy)) := by
+  rcases agar12_inequiv_certs with ⟨cAA, cAB, cBA, cBB⟩
+  exact ⟨phasesInequivMod14_sound cAA sym dx dy,
+         phasesInequivMod14_sound cAB sym dx dy,
+         phasesInequivMod14_sound cBA sym dx dy,
+         phasesInequivMod14_sound cBB sym dx dy⟩
 
 end PhoenixDensity

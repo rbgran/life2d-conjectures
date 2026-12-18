@@ -4,12 +4,17 @@
     1. tileGrid_isStillLife: The uncountable 4/9-density still-life shift (tileGrid seq)
        for every seq : Int → Tile.
     2. sigmaPlus_row_unique & sigmaPlus_forced_forever: Deterministic upward self-forcing
-       of the entire Σ_+ = (A⁺ B⁺ C⁺)^ℤ shift.
+       of the entire Σ_+ = (A⁺ B⁺ C⁺)^ℤ shift on bi-infinite rows.
     3. periodicSeq_isSigmaPlus, periodicFamily_forced_forever, periodicFamily_not_dead_on_row,
        and F1_not_period9_on_row:
-       Exact refutation of Ilkka Törmä's #570 single-bad-pattern condition (with Extrementhusiast's
-       period-9 pattern B_±) and of any finite set of periodic bad patterns, via the infinite
-       periodic family F_k = (A^{k+1} B C)^ℤ of minimal horizontal period 9 + 3k.
+       Infinite periodic family F_k = (A^{k+1} B C)^ℤ of minimal horizontal period 9 + 3k.
+    4. boundedSigmaPlus_row_unique, boundedSigmaPlus_finiteStrip_forced,
+       periodicFamily_finiteStrip_forced, and torma570_finiteStrip_refuted:
+       Exact finite-strip local forcing cone for M-bounded Σ_+ sequences and complete
+       finite-strip refutation of Ilkka Törmä's #570 single-bad-pattern condition (for every
+       N : Nat, a finite height-2 strip of width 27N + 12 extends to a full-plane B3/S23 still
+       life, yet in every N-step upward still-life extension its top two rows cannot be
+       decomposed into dead columns and runs of Extrementhusiast's period-9 pattern B_±).
 -/
 
 namespace StillLifeFinitization
@@ -673,5 +678,747 @@ theorem F1_not_period9_on_row (N : Nat) (g : Grid)
   · refine ⟨0, ?_⟩; rw [hN 0, show (0 : Int) + 9 = 9 by omega, hN 9]; unfold tileGrid periodicSeq
     have hy : ((N : Int) % 3).toNat = 2 := by omega
     simp [hy, tileCell]
+
+/-!
+## Finite-Strip Upward Forcing Cone & Refutation of Törmä's #570 Condition
+
+Törmä's #570 condition asks whether there exists `N : Nat` such that every *finite*
+height-2 horizontal strip `[0, W) × {0, 1}` extendable upward for `N` steps without
+breaking B3/S23 still-life constraints admits an `N`-step upward still-life extension
+whose top two rows `{N, N + 1}` consist of dead columns `(false, false)` and runs of
+Extrementhusiast's period-9 pattern `B_±`.
+
+Below we prove finite-interval local forcing (`boundedSigmaPlus_row_unique` and
+`boundedSigmaPlus_finiteStrip_forced`) with explicit lateral erosion bounds, and deduce
+`torma570_finiteStrip_refuted` and `torma570_refuted`: for EVERY `N : Nat`, there exists
+a finite height-2 strip of width `W = 27 * N + 12` that extends to a full-plane B3/S23
+still life, yet in EVERY `N`-step upward still-life extension on `[0, W)`, the forced
+interior 12-column window `[12 * N, 12 * N + 12)` on the top two rows `{N, N + 1}` is
+neither period-9 nor decomposable into dead columns and runs of `B_+` / `B_-`.
+-/
+
+/-- A sequence `seq : Int → Tile` belongs to the `M`-bounded self-forcing shift `Σ_+(M)` if
+    `M ≥ 1`, every transition is valid, and every contiguous `M`-block window `[b, b + M)`
+    contains transitions `A → B`, `B → C`, and `C → A`. -/
+def isBoundedSigmaPlus (M : Nat) (seq : Int → Tile) : Prop :=
+  1 ≤ M ∧
+  (∀ b : Int, validTrans (seq b) (seq (b + 1)) = true) ∧
+  (∀ b : Int, ∃ b' : Int, b ≤ b' ∧ b' < b + (M : Int) ∧ seq b' = .A ∧ seq (b' + 1) = .B) ∧
+  (∀ b : Int, ∃ b' : Int, b ≤ b' ∧ b' < b + (M : Int) ∧ seq b' = .B ∧ seq (b' + 1) = .C) ∧
+  (∀ b : Int, ∃ b' : Int, b ≤ b' ∧ b' < b + (M : Int) ∧ seq b' = .C ∧ seq (b' + 1) = .A)
+
+theorem isBoundedSigmaPlus_shift (M : Nat) (seq : Int → Tile) (h : isBoundedSigmaPlus M seq) :
+    isBoundedSigmaPlus M (fun b => (seq b).shift) := by
+  rcases h with ⟨hM, htr, hAB, hBC, hCA⟩
+  refine ⟨hM, ?_, ?_, ?_, ?_⟩
+  · intro b; have := htr b
+    cases h1 : seq b <;> cases h2 : seq (b + 1) <;> simp [h1, h2, validTrans, Tile.shift] at this ⊢
+  · intro b; rcases hCA b with ⟨b', hb1, hb2, h1, h2⟩
+    exact ⟨b', hb1, hb2, by simp [h1, Tile.shift], by simp [h2, Tile.shift]⟩
+  · intro b; rcases hAB b with ⟨b', hb1, hb2, h1, h2⟩
+    exact ⟨b', hb1, hb2, by simp [h1, Tile.shift], by simp [h2, Tile.shift]⟩
+  · intro b; rcases hBC b with ⟨b', hb1, hb2, h1, h2⟩
+    exact ⟨b', hb1, hb2, by simp [h1, Tile.shift], by simp [h2, Tile.shift]⟩
+
+theorem isBoundedSigmaPlus_shift2 (M : Nat) (seq : Int → Tile) (h : isBoundedSigmaPlus M seq) :
+    isBoundedSigmaPlus M (fun b => (seq b).shift.shift) :=
+  isBoundedSigmaPlus_shift M _ (isBoundedSigmaPlus_shift M seq h)
+
+private theorem cellStable_to_row2Ok_local (seq : Int → Tile) (g : Grid) (L R y0 : Int)
+    (h0 : ∀ z : Int, 3 * L ≤ z → z < 3 * R → g z (y0 - 1) = tileGrid seq z (y0 - 1))
+    (h1 : ∀ z : Int, 3 * L ≤ z → z < 3 * R → g z y0 = tileGrid seq z y0)
+    (x : Int) (hxL : 3 * L + 1 ≤ x) (hxR : x ≤ 3 * R - 2) (hs : cellStable g x y0) :
+    row2Ok (tileGrid seq x y0)
+      (b2n (tileGrid seq (x - 1) (y0 - 1)) + b2n (tileGrid seq x (y0 - 1)) + b2n (tileGrid seq (x + 1) (y0 - 1)) +
+       b2n (tileGrid seq (x - 1) y0) + b2n (tileGrid seq (x + 1) y0))
+      (g (x - 1) (y0 + 1)) (g x (y0 + 1)) (g (x + 1) (y0 + 1)) = true := by
+  unfold cellStable neighborCount at hs
+  rw [h0 (x - 1) (by omega) (by omega), h0 x (by omega) (by omega), h0 (x + 1) (by omega) (by omega),
+      h1 x (by omega) (by omega), h1 (x - 1) (by omega) (by omega), h1 (x + 1) (by omega) (by omega)] at hs
+  unfold row2Ok
+  cases hc : tileGrid seq x y0 <;> simp [hc] at hs ⊢ <;> omega
+
+private theorem boundedSigmaPlus_row_unique_mod1 (M : Nat) (seq : Int → Tile)
+    (hS : isBoundedSigmaPlus M seq) (g : Grid) (L R y0 : Int) (hy0 : y0 % 3 = 1)
+    (h0 : ∀ x : Int, 3 * L ≤ x → x < 3 * R → g x (y0 - 1) = tileGrid seq x (y0 - 1))
+    (h1 : ∀ x : Int, 3 * L ≤ x → x < 3 * R → g x y0 = tileGrid seq x y0)
+    (hstab : ∀ x : Int, 3 * L + 1 ≤ x → x ≤ 3 * R - 2 → cellStable g x y0) :
+    ∀ x : Int, 3 * (L + (M : Int)) ≤ x → x < 3 * (R - ((M : Int) + 1)) →
+      g x (y0 + 1) = tileGrid seq x (y0 + 1) := by
+  have hM : 1 ≤ M := hS.1
+  have htr := hS.2.1
+  have hAB := hS.2.2.1
+  have hy0m : ((y0 - 1) % 3).toNat = 0 := by omega
+  have hy0c : (y0 % 3).toNat = 1 := by omega
+  have hy0p : ((y0 + 1) % 3).toNat = 2 := by omega
+  have tg0_0 : ∀ k : Int, tileGrid seq (3 * k) (y0 - 1) = tileCell (seq k) 0 0 := by
+    intro k; unfold tileGrid; rw [show (3 * k) / 3 = k by omega, show ((3 * k) % 3).toNat = 0 by omega, hy0m]
+  have tg0_1 : ∀ k : Int, tileGrid seq (3 * k + 1) (y0 - 1) = tileCell (seq k) 1 0 := by
+    intro k; unfold tileGrid; rw [show (3 * k + 1) / 3 = k by omega, show ((3 * k + 1) % 3).toNat = 1 by omega, hy0m]
+  have tg0_2 : ∀ k : Int, tileGrid seq (3 * k + 2) (y0 - 1) = tileCell (seq k) 2 0 := by
+    intro k; unfold tileGrid; rw [show (3 * k + 2) / 3 = k by omega, show ((3 * k + 2) % 3).toNat = 2 by omega, hy0m]
+  have tg1_0 : ∀ k : Int, tileGrid seq (3 * k) y0 = tileCell (seq k) 0 1 := by
+    intro k; unfold tileGrid; rw [show (3 * k) / 3 = k by omega, show ((3 * k) % 3).toNat = 0 by omega, hy0c]
+  have tg1_1 : ∀ k : Int, tileGrid seq (3 * k + 1) y0 = tileCell (seq k) 1 1 := by
+    intro k; unfold tileGrid; rw [show (3 * k + 1) / 3 = k by omega, show ((3 * k + 1) % 3).toNat = 1 by omega, hy0c]
+  have tg1_2 : ∀ k : Int, tileGrid seq (3 * k + 2) y0 = tileCell (seq k) 2 1 := by
+    intro k; unfold tileGrid; rw [show (3 * k + 2) / 3 = k by omega, show ((3 * k + 2) % 3).toNat = 2 by omega, hy0c]
+  have tg2_0 : ∀ k : Int, tileGrid seq (3 * k) (y0 + 1) = tileCell (seq k) 0 2 := by
+    intro k; unfold tileGrid; rw [show (3 * k) / 3 = k by omega, show ((3 * k) % 3).toNat = 0 by omega, hy0p]
+  have tg2_1 : ∀ k : Int, tileGrid seq (3 * k + 1) (y0 + 1) = tileCell (seq k) 1 2 := by
+    intro k; unfold tileGrid; rw [show (3 * k + 1) / 3 = k by omega, show ((3 * k + 1) % 3).toNat = 1 by omega, hy0p]
+  have tg2_2 : ∀ k : Int, tileGrid seq (3 * k + 2) (y0 + 1) = tileCell (seq k) 2 2 := by
+    intro k; unfold tileGrid; rw [show (3 * k + 2) / 3 = k by omega, show ((3 * k + 2) % 3).toNat = 2 by omega, hy0p]
+
+  have hAA_no_false : ∀ j : Int, L + 1 ≤ j → j ≤ R - (M : Int) - 1 →
+      seq (j - 1) = .A → seq j = .A →
+      g (3 * j - 1) (y0 + 1) = false → g (3 * j) (y0 + 1) = false → False := by
+    intro j hjL hjR hjm hj hgm hgz
+    rcases hAB j with ⟨b', hb'1, hb'2, _, hB_b'⟩
+    have hind : ∀ (d : Nat) (k : Int), b' - k = d → L + 1 ≤ k → k ≤ b' →
+        seq (k - 1) = .A → seq k = .A →
+        g (3 * k - 1) (y0 + 1) = false → g (3 * k) (y0 + 1) = false → False := by
+      intro d
+      induction d with
+      | zero =>
+        intro k hdk hkL _ hkm hk hgm' hgz'
+        have hkb : k = b' := by omega
+        have hk1 : seq (k + 1) = .B := by rw [hkb]; exact hB_b'
+        have hc0 := cellStable_to_row2Ok_local seq g L R y0 h0 h1 (3 * k) (by omega) (by omega) (hstab (3 * k) (by omega) (by omega))
+        have hc1 := cellStable_to_row2Ok_local seq g L R y0 h0 h1 (3 * k + 1) (by omega) (by omega) (hstab (3 * k + 1) (by omega) (by omega))
+        have hc2 := cellStable_to_row2Ok_local seq g L R y0 h0 h1 (3 * k + 2) (by omega) (by omega) (hstab (3 * k + 2) (by omega) (by omega))
+        rw [hgm', hgz', show 3 * k - 1 = 3 * (k - 1) + 2 by omega] at hc0
+        rw [show 3 * k + 1 - 1 = 3 * k by omega, show 3 * k + 1 + 1 = 3 * k + 2 by omega, hgz'] at hc1
+        rw [show 3 * k + 2 - 1 = 3 * k + 1 by omega, show 3 * k + 2 + 1 = 3 * (k + 1) by omega] at hc2
+        rw [tg0_2 (k - 1), tg0_0 k, tg0_1 k, tg1_2 (k - 1), tg1_0 k, tg1_1 k, hkm, hk] at hc0
+        rw [tg0_0 k, tg0_1 k, tg0_2 k, tg1_0 k, tg1_1 k, tg1_2 k, hk] at hc1
+        rw [tg0_1 k, tg0_2 k, tg0_0 (k + 1), tg1_1 k, tg1_2 k, tg1_0 (k + 1), hk, hk1] at hc2
+        exact AAB_wrong_impossible _ _ _ hc0 hc1 hc2
+      | succ d ih =>
+        intro k hdk hkL hkR hkm hk hgm' hgz'
+        have htr_k := htr k
+        rw [hk] at htr_k
+        cases hk1 : seq (k + 1) with
+        | A =>
+          have hc0 := cellStable_to_row2Ok_local seq g L R y0 h0 h1 (3 * k) (by omega) (by omega) (hstab (3 * k) (by omega) (by omega))
+          have hc1 := cellStable_to_row2Ok_local seq g L R y0 h0 h1 (3 * k + 1) (by omega) (by omega) (hstab (3 * k + 1) (by omega) (by omega))
+          have hc2 := cellStable_to_row2Ok_local seq g L R y0 h0 h1 (3 * k + 2) (by omega) (by omega) (hstab (3 * k + 2) (by omega) (by omega))
+          rw [hgm', hgz', show 3 * k - 1 = 3 * (k - 1) + 2 by omega] at hc0
+          rw [show 3 * k + 1 - 1 = 3 * k by omega, show 3 * k + 1 + 1 = 3 * k + 2 by omega, hgz'] at hc1
+          rw [show 3 * k + 2 - 1 = 3 * k + 1 by omega, show 3 * k + 2 + 1 = 3 * (k + 1) by omega] at hc2
+          rw [tg0_2 (k - 1), tg0_0 k, tg0_1 k, tg1_2 (k - 1), tg1_0 k, tg1_1 k, hkm, hk] at hc0
+          rw [tg0_0 k, tg0_1 k, tg0_2 k, tg1_0 k, tg1_1 k, tg1_2 k, hk] at hc1
+          rw [tg0_1 k, tg0_2 k, tg0_0 (k + 1), tg1_1 k, tg1_2 k, tg1_0 (k + 1), hk, hk1] at hc2
+          have hprop := AA_wrong_propagates _ _ _ hc0 hc1 hc2
+          exact ih (k + 1) (by omega) (by omega) (by omega) (by simpa using hk) hk1
+            (by simpa [show 3 * (k + 1) - 1 = 3 * k + 2 by omega] using hprop.1) hprop.2
+        | B =>
+          have hc0 := cellStable_to_row2Ok_local seq g L R y0 h0 h1 (3 * k) (by omega) (by omega) (hstab (3 * k) (by omega) (by omega))
+          have hc1 := cellStable_to_row2Ok_local seq g L R y0 h0 h1 (3 * k + 1) (by omega) (by omega) (hstab (3 * k + 1) (by omega) (by omega))
+          have hc2 := cellStable_to_row2Ok_local seq g L R y0 h0 h1 (3 * k + 2) (by omega) (by omega) (hstab (3 * k + 2) (by omega) (by omega))
+          rw [hgm', hgz', show 3 * k - 1 = 3 * (k - 1) + 2 by omega] at hc0
+          rw [show 3 * k + 1 - 1 = 3 * k by omega, show 3 * k + 1 + 1 = 3 * k + 2 by omega, hgz'] at hc1
+          rw [show 3 * k + 2 - 1 = 3 * k + 1 by omega, show 3 * k + 2 + 1 = 3 * (k + 1) by omega] at hc2
+          rw [tg0_2 (k - 1), tg0_0 k, tg0_1 k, tg1_2 (k - 1), tg1_0 k, tg1_1 k, hkm, hk] at hc0
+          rw [tg0_0 k, tg0_1 k, tg0_2 k, tg1_0 k, tg1_1 k, tg1_2 k, hk] at hc1
+          rw [tg0_1 k, tg0_2 k, tg0_0 (k + 1), tg1_1 k, tg1_2 k, tg1_0 (k + 1), hk, hk1] at hc2
+          exact AAB_wrong_impossible _ _ _ hc0 hc1 hc2
+        | C => simp [hk1, validTrans] at htr_k
+    exact hind (b' - j).toNat j (by omega) hjL hb'1 hjm hj hgm hgz
+
+  have hstep : ∀ k : Int, L + 1 ≤ k → k ≤ R - (M : Int) - 2 →
+      g (3 * k - 1) (y0 + 1) = tileCell (seq (k - 1)) 2 2 →
+      g (3 * k) (y0 + 1) = tileCell (seq k) 0 2 →
+      g (3 * k + 1) (y0 + 1) = tileCell (seq k) 1 2 ∧
+      g (3 * k + 2) (y0 + 1) = tileCell (seq k) 2 2 ∧
+      g (3 * k + 3) (y0 + 1) = tileCell (seq (k + 1)) 0 2 := by
+    intro k hkL hkR hm hz
+    have hc0 := cellStable_to_row2Ok_local seq g L R y0 h0 h1 (3 * k) (by omega) (by omega) (hstab (3 * k) (by omega) (by omega))
+    have hc1 := cellStable_to_row2Ok_local seq g L R y0 h0 h1 (3 * k + 1) (by omega) (by omega) (hstab (3 * k + 1) (by omega) (by omega))
+    have hc2 := cellStable_to_row2Ok_local seq g L R y0 h0 h1 (3 * k + 2) (by omega) (by omega) (hstab (3 * k + 2) (by omega) (by omega))
+    rw [hm, hz, show 3 * k - 1 = 3 * (k - 1) + 2 by omega] at hc0
+    rw [show 3 * k + 1 - 1 = 3 * k by omega, show 3 * k + 1 + 1 = 3 * k + 2 by omega, hz] at hc1
+    rw [show 3 * k + 2 - 1 = 3 * k + 1 by omega, show 3 * k + 2 + 1 = 3 * (k + 1) by omega] at hc2
+    rw [tg0_2 (k - 1), tg0_0 k, tg0_1 k, tg1_2 (k - 1), tg1_0 k, tg1_1 k] at hc0
+    rw [tg0_0 k, tg0_1 k, tg0_2 k, tg1_0 k, tg1_1 k, tg1_2 k] at hc1
+    rw [tg0_1 k, tg0_2 k, tg0_0 (k + 1), tg1_1 k, tg1_2 k, tg1_0 (k + 1)] at hc2
+    have htr1 : validTrans (seq (k - 1)) (seq k) = true := by
+      have := htr (k - 1); rwa [show k - 1 + 1 = k by omega] at this
+    have htr2 : validTrans (seq k) (seq (k + 1)) = true := htr k
+    have h12 := step_block_u1u2 (seq (k - 1)) (seq k) (seq (k + 1)) htr1 htr2
+      (g (3 * k + 1) (y0 + 1)) (g (3 * k + 2) (y0 + 1)) (g (3 * (k + 1)) (y0 + 1)) hc0 hc1 hc2
+    refine ⟨h12.1, h12.2, ?_⟩
+    by_cases hAA : seq k = .A ∧ seq (k + 1) = .A
+    · rw [show 3 * k + 3 = 3 * (k + 1) by omega, hAA.2]
+      cases hv : g (3 * (k + 1)) (y0 + 1)
+      · exfalso
+        have hgm : g (3 * (k + 1) - 1) (y0 + 1) = false := by
+          rw [show 3 * (k + 1) - 1 = 3 * k + 2 by omega, h12.2, hAA.1]; rfl
+        exact hAA_no_false (k + 1) (by omega) (by omega) (by simpa using hAA.1) hAA.2 hgm hv
+      · rfl
+    · have hc3 := cellStable_to_row2Ok_local seq g L R y0 h0 h1 (3 * (k + 1)) (by omega) (by omega)
+        (hstab (3 * (k + 1)) (by omega) (by omega))
+      rw [show 3 * (k + 1) - 1 = 3 * k + 2 by omega] at hc3
+      rw [tg0_2 k, tg0_0 (k + 1), tg0_1 (k + 1), tg1_2 k, tg1_0 (k + 1), tg1_1 (k + 1)] at hc3
+      have h3 := step_block_u3_nonAA (seq (k - 1)) (seq k) (seq (k + 1)) htr1 htr2 hAA
+        (g (3 * k + 1) (y0 + 1)) (g (3 * k + 2) (y0 + 1)) (g (3 * (k + 1)) (y0 + 1)) (g (3 * (k + 1) + 1) (y0 + 1))
+        hc0 hc1 hc2 hc3
+      simpa [show 3 * (k + 1) = 3 * k + 3 by omega] using h3
+
+  have hseed : ∀ b' : Int, L ≤ b' → b' ≤ R - 2 → seq b' = .A → seq (b' + 1) = .B →
+      g (3 * (b' + 1) - 1) (y0 + 1) = tileCell (seq b') 2 2 ∧
+      g (3 * (b' + 1)) (y0 + 1) = tileCell (seq (b' + 1)) 0 2 := by
+    intro b' hbL hbR hA hB
+    have hc := cellStable_to_row2Ok_local seq g L R y0 h0 h1 (3 * b' + 2) (by omega) (by omega)
+      (hstab (3 * b' + 2) (by omega) (by omega))
+    rw [show 3 * b' + 2 - 1 = 3 * b' + 1 by omega, show 3 * b' + 2 + 1 = 3 * (b' + 1) by omega] at hc
+    rw [tg0_1 b', tg0_2 b', tg0_0 (b' + 1), tg1_1 b', tg1_2 b', tg1_0 (b' + 1), hA, hB] at hc
+    have hf := seed_AB_check _ _ _ hc
+    rw [show 3 * (b' + 1) - 1 = 3 * b' + 2 by omega, hA, hB]
+    exact ⟨hf.2.1, hf.2.2⟩
+
+  have hblock : ∀ b : Int, L + (M : Int) ≤ b → b ≤ R - (M : Int) - 2 →
+      g (3 * b) (y0 + 1) = tileCell (seq b) 0 2 ∧
+      g (3 * b + 1) (y0 + 1) = tileCell (seq b) 1 2 ∧
+      g (3 * b + 2) (y0 + 1) = tileCell (seq b) 2 2 := by
+    intro b hbL hbR
+    rcases hAB (b - (M : Int)) with ⟨b', hb'1, hb'2, hA, hB⟩
+    have hbase := hseed b' (by omega) (by omega) hA hB
+    have hmarch : ∀ d : Nat, (d : Int) ≤ b - (b' + 1) →
+        g (3 * (b' + 1 + d) - 1) (y0 + 1) = tileCell (seq (b' + 1 + d - 1)) 2 2 ∧
+        g (3 * (b' + 1 + d)) (y0 + 1) = tileCell (seq (b' + 1 + d)) 0 2 := by
+      intro d
+      induction d with
+      | zero =>
+        intro _
+        simpa [show b' + 1 + (0 : Nat) - 1 = b' by omega, show b' + 1 + (0 : Nat) = b' + 1 by omega] using hbase
+      | succ d ih =>
+        intro hdle
+        have ih_d := ih (by omega)
+        have hs := hstep (b' + 1 + d) (by omega) (by omega) ih_d.1 ih_d.2
+        have e1 : 3 * (b' + 1 + (d + 1 : Nat)) - 1 = 3 * (b' + 1 + d) + 2 := by omega
+        have e2 : 3 * (b' + 1 + (d + 1 : Nat)) = 3 * (b' + 1 + d) + 3 := by omega
+        have e3 : b' + 1 + (d + 1 : Nat) - 1 = b' + 1 + d := by omega
+        have e4 : b' + 1 + (d + 1 : Nat) = b' + 1 + d + 1 := by omega
+        rw [e1, e2, e3, e4]
+        exact ⟨hs.2.1, hs.2.2⟩
+    have hd : b = b' + 1 + ((b - (b' + 1)).toNat : Int) := by omega
+    have hentry := hmarch (b - (b' + 1)).toNat (by omega)
+    rw [← hd] at hentry
+    have hs := hstep b (by omega) (by omega) hentry.1 hentry.2
+    exact ⟨hentry.2, hs.1, hs.2.1⟩
+
+  intro x hxL hxR
+  let b := x / 3
+  have hb := hblock b (by omega) (by omega)
+  rcases int_emod3_cases x with hx | hx | hx
+  · rw [show x = 3 * b by omega, hb.1, tg2_0 b]
+  · rw [show x = 3 * b + 1 by omega, hb.2.1, tg2_1 b]
+  · rw [show x = 3 * b + 2 by omega, hb.2.2, tg2_2 b]
+
+/-- Single-step finite-strip upward forcing:
+    If `seq ∈ Σ_+(M)` and `g` agrees with `tileGrid seq` on `[3L, 3R)` at rows `y0 - 1` and `y0`,
+    and `cellStable g x y0` holds for all interior cells `3L + 1 ≤ x ≤ 3R - 2`, then `g` agrees
+    with `tileGrid seq` on `[3(L + M), 3(R - (M + 1)))` at row `y0 + 1`. -/
+theorem boundedSigmaPlus_row_unique (M : Nat) (seq : Int → Tile) (hS : isBoundedSigmaPlus M seq)
+    (g : Grid) (L R y0 : Int)
+    (h0 : ∀ x : Int, 3 * L ≤ x → x < 3 * R → g x (y0 - 1) = tileGrid seq x (y0 - 1))
+    (h1 : ∀ x : Int, 3 * L ≤ x → x < 3 * R → g x y0 = tileGrid seq x y0)
+    (hstab : ∀ x : Int, 3 * L + 1 ≤ x → x ≤ 3 * R - 2 → cellStable g x y0) :
+    ∀ x : Int, 3 * (L + (M : Int)) ≤ x → x < 3 * (R - ((M : Int) + 1)) →
+      g x (y0 + 1) = tileGrid seq x (y0 + 1) := by
+  rcases int_emod3_cases y0 with hy | hy | hy
+  · let seq' := fun b => (seq b).shift
+    let g' : Grid := fun x y => g x (y - 1)
+    have hS' : isBoundedSigmaPlus M seq' := isBoundedSigmaPlus_shift M seq hS
+    have h0' : ∀ x : Int, 3 * L ≤ x → x < 3 * R → g' x (y0 + 1 - 1) = tileGrid seq' x (y0 + 1 - 1) := by
+      intro x hxL hxR; simp only [g', show y0 + 1 - 1 = y0 by omega]
+      rw [h0 x hxL hxR, tileGrid_shift_y_neg]
+    have h1' : ∀ x : Int, 3 * L ≤ x → x < 3 * R → g' x (y0 + 1) = tileGrid seq' x (y0 + 1) := by
+      intro x hxL hxR; simp only [g', show y0 + 1 - 1 = y0 by omega]
+      rw [h1 x hxL hxR, ← tileGrid_shift_y_neg seq x (y0 + 1), show y0 + 1 - 1 = y0 by omega]
+    have hst' : ∀ x : Int, 3 * L + 1 ≤ x → x ≤ 3 * R - 2 → cellStable g' x (y0 + 1) := by
+      intro x hxL hxR; unfold cellStable neighborCount g'
+      simp only [show y0 + 1 - 1 = y0 by omega, show y0 + 1 + 1 - 1 = y0 + 1 by omega]
+      exact hstab x hxL hxR
+    intro x hxL hxR
+    have hres := boundedSigmaPlus_row_unique_mod1 M seq' hS' g' L R (y0 + 1) (by omega) h0' h1' hst' x hxL hxR
+    simp only [g', show y0 + 1 + 1 - 1 = y0 + 1 by omega] at hres
+    rw [hres, ← tileGrid_shift_y_neg seq x (y0 + 1 + 1), show y0 + 1 + 1 - 1 = y0 + 1 by omega]
+  · exact boundedSigmaPlus_row_unique_mod1 M seq hS g L R y0 hy h0 h1 hstab
+  · let seq' := fun b => (seq b).shift.shift
+    let g' : Grid := fun x y => g x (y + 1)
+    have hS' : isBoundedSigmaPlus M seq' := isBoundedSigmaPlus_shift2 M seq hS
+    have h0' : ∀ x : Int, 3 * L ≤ x → x < 3 * R → g' x (y0 - 1 - 1) = tileGrid seq' x (y0 - 1 - 1) := by
+      intro x hxL hxR; simp only [g', show y0 - 1 - 1 + 1 = y0 - 1 by omega]
+      rw [h0 x hxL hxR, ← tileGrid_shift_y seq x (y0 - 1 - 1), show y0 - 1 - 1 + 1 = y0 - 1 by omega]
+    have h1' : ∀ x : Int, 3 * L ≤ x → x < 3 * R → g' x (y0 - 1) = tileGrid seq' x (y0 - 1) := by
+      intro x hxL hxR; simp only [g', show y0 - 1 + 1 = y0 by omega]
+      rw [h1 x hxL hxR, ← tileGrid_shift_y seq x (y0 - 1), show y0 - 1 + 1 = y0 by omega]
+    have hst' : ∀ x : Int, 3 * L + 1 ≤ x → x ≤ 3 * R - 2 → cellStable g' x (y0 - 1) := by
+      intro x hxL hxR; unfold cellStable neighborCount g'
+      simp only [show y0 - 1 - 1 + 1 = y0 - 1 by omega, show y0 - 1 + 1 = y0 by omega]
+      exact hstab x hxL hxR
+    intro x hxL hxR
+    have hres := boundedSigmaPlus_row_unique_mod1 M seq' hS' g' L R (y0 - 1) (by omega) h0' h1' hst' x hxL hxR
+    simp only [g', show y0 - 1 + 1 + 1 = y0 + 1 by omega] at hres
+    rw [hres, ← tileGrid_shift_y seq x (y0 - 1 + 1), show y0 - 1 + 1 + 1 = y0 + 1 by omega]
+
+/-- `N`-step finite-strip upward forcing cone:
+    If `seq ∈ Σ_+(M)` and `g` agrees with `tileGrid seq` on the finite height-2 strip
+    `[3L, 3R) × {0, 1}`, and `cellStable g x y` holds on `[3L + 1, 3R - 2] × [1, N]`,
+    then `g` equals `tileGrid seq` on `[3(L + N*M), 3(R - N*(M + 1)))` at both top rows
+    `y = N` and `y = N + 1`. -/
+theorem boundedSigmaPlus_finiteStrip_forced (M N : Nat) (seq : Int → Tile)
+    (hS : isBoundedSigmaPlus M seq) (g : Grid) (L R : Int)
+    (h0 : ∀ x : Int, 3 * L ≤ x → x < 3 * R → g x 0 = tileGrid seq x 0)
+    (h1 : ∀ x : Int, 3 * L ≤ x → x < 3 * R → g x 1 = tileGrid seq x 1)
+    (hstab : ∀ x y : Int, 3 * L + 1 ≤ x → x ≤ 3 * R - 2 → 1 ≤ y → y ≤ (N : Int) → cellStable g x y) :
+    ∀ x : Int, 3 * (L + (N : Int) * (M : Int)) ≤ x → x < 3 * (R - (N : Int) * ((M : Int) + 1)) →
+      g x (N : Int) = tileGrid seq x (N : Int) ∧
+      g x ((N : Int) + 1) = tileGrid seq x ((N : Int) + 1) := by
+  have hM : 1 ≤ M := hS.1
+  have hpair : ∀ d : Nat, d ≤ N →
+      (∀ x : Int, 3 * (L + (d : Int) * (M : Int)) ≤ x → x < 3 * (R - (d : Int) * ((M : Int) + 1)) →
+        g x (d : Int) = tileGrid seq x (d : Int)) ∧
+      (∀ x : Int, 3 * (L + (d : Int) * (M : Int)) ≤ x → x < 3 * (R - (d : Int) * ((M : Int) + 1)) →
+        g x ((d : Int) + 1) = tileGrid seq x ((d : Int) + 1)) := by
+    intro d
+    induction d with
+    | zero =>
+      intro _
+      refine ⟨?_, ?_⟩
+      · intro x hxL hxR; simpa using h0 x (by omega) (by omega)
+      · intro x hxL hxR; simpa using h1 x (by omega) (by omega)
+    | succ m ih =>
+      intro hmN
+      rcases ih (by omega) with ⟨ih0, ih1⟩
+      let Lm : Int := L + (m : Int) * (M : Int)
+      let Rm : Int := R - (m : Int) * ((M : Int) + 1)
+      have hLm : L ≤ Lm := by
+        have : (0 : Int) ≤ (m : Int) * (M : Int) := Int.mul_nonneg (by omega) (by omega)
+        omega
+      have hRm : Rm ≤ R := by
+        have : (0 : Int) ≤ (m : Int) * ((M : Int) + 1) := Int.mul_nonneg (by omega) (by omega)
+        omega
+      have hLp : L + ((m + 1 : Nat) : Int) * (M : Int) = Lm + (M : Int) := by
+        dsimp only [Lm]
+        rw [show ((m + 1 : Nat) : Int) = (m : Int) + 1 by omega, Int.add_mul, Int.one_mul]
+        omega
+      have hRp : R - ((m + 1 : Nat) : Int) * ((M : Int) + 1) = Rm - ((M : Int) + 1) := by
+        dsimp only [Rm]
+        rw [show ((m + 1 : Nat) : Int) = (m : Int) + 1 by omega, Int.add_mul, Int.one_mul]
+        omega
+      refine ⟨?_, ?_⟩
+      · intro x hxL hxR
+        rw [hLp] at hxL; rw [hRp] at hxR
+        simpa [show ((m + 1 : Nat) : Int) = (m : Int) + 1 by omega] using
+          ih1 x (by omega) (by omega)
+      · intro x hxL hxR
+        rw [hLp] at hxL; rw [hRp] at hxR
+        have hst : ∀ z : Int, 3 * Lm + 1 ≤ z → z ≤ 3 * Rm - 2 → cellStable g z ((m : Int) + 1) := by
+          intro z hzL hzR
+          exact hstab z ((m : Int) + 1) (by omega) (by omega) (by omega) (by omega)
+        have hres := boundedSigmaPlus_row_unique M seq hS g Lm Rm ((m : Int) + 1)
+          (by intro z hzL hzR; simpa [show (m : Int) + 1 - 1 = (m : Int) by omega] using ih0 z hzL hzR)
+          ih1 hst x hxL hxR
+        simpa [show ((m + 1 : Nat) : Int) + 1 = (m : Int) + 1 + 1 by omega] using hres
+  rcases hpair N (Nat.le_refl N) with ⟨hp0, hp1⟩
+  intro x hxL hxR
+  exact ⟨hp0 x hxL hxR, hp1 x hxL hxR⟩
+
+/-- Every periodic family member `F_k = periodicSeq k` belongs to `Σ_+(k + 3)`. -/
+theorem periodicSeq_isBoundedSigmaPlus (k : Nat) :
+    isBoundedSigmaPlus (k + 3) (periodicSeq k) := by
+  let m : Int := (k + 3 : Nat)
+  have hm : m = (k : Int) + 3 := by omega
+  have htr := (periodicSeq_isSigmaPlus k).1
+  have hhit : ∀ (b r0 : Int), 0 ≤ r0 → r0 < m →
+      ∃ b' : Int, b ≤ b' ∧ b' < b + m ∧ b' % m = r0 := by
+    intro b r0 hr01 hr02
+    let d := (r0 - b) % m
+    have hd0 : 0 ≤ d := Int.emod_nonneg (r0 - b) (by omega)
+    have hd1 : d < m := Int.emod_lt_of_pos (r0 - b) (by omega)
+    refine ⟨b + d, by omega, by omega, ?_⟩
+    dsimp only [d]
+    rw [Int.add_emod, Int.emod_emod, ← Int.add_emod, show b + (r0 - b) = r0 by omega,
+        Int.emod_eq_of_lt hr01 hr02]
+  have hval_at : ∀ z : Int,
+      (z % m < (k : Int) + 1 → periodicSeq k z = .A) ∧
+      (z % m = (k : Int) + 1 → periodicSeq k z = .B) ∧
+      (z % m = (k : Int) + 2 → periodicSeq k z = .C) := by
+    intro z
+    unfold periodicSeq; dsimp only; simp only [show ((k + 3 : Nat) : Int) = m by omega]
+    refine ⟨fun h => by simp [h], fun h => by simp [h], fun h => ?_⟩
+    simp [h, show ¬ ((k : Int) + 2 < (k : Int) + 1) by omega,
+          show ¬ ((k : Int) + 2 = (k : Int) + 1) by omega]
+  refine ⟨by omega, htr, ?_, ?_, ?_⟩
+  · intro b
+    rcases hhit b (k : Int) (by omega) (by omega) with ⟨b', hb1, hb2, hmod⟩
+    have hnext : (b' + 1) % m = (k : Int) + 1 := by
+      rw [Int.add_emod, hmod, Int.emod_eq_of_lt (by omega : (0 : Int) ≤ 1) (by omega : (1 : Int) < m)]
+      exact Int.emod_eq_of_lt (by omega) (by omega)
+    exact ⟨b', hb1, hb2, (hval_at b').1 (by omega), (hval_at (b' + 1)).2.1 hnext⟩
+  · intro b
+    rcases hhit b ((k : Int) + 1) (by omega) (by omega) with ⟨b', hb1, hb2, hmod⟩
+    have hnext : (b' + 1) % m = (k : Int) + 2 := by
+      rw [Int.add_emod, hmod, Int.emod_eq_of_lt (by omega : (0 : Int) ≤ 1) (by omega : (1 : Int) < m)]
+      exact Int.emod_eq_of_lt (by omega) (by omega)
+    exact ⟨b', hb1, hb2, (hval_at b').2.1 hmod, (hval_at (b' + 1)).2.2 hnext⟩
+  · intro b
+    rcases hhit b ((k : Int) + 2) (by omega) (by omega) with ⟨b', hb1, hb2, hmod⟩
+    have hnext : (b' + 1) % m = 0 := by
+      rw [Int.add_emod, hmod, Int.emod_eq_of_lt (by omega : (0 : Int) ≤ 1) (by omega : (1 : Int) < m),
+          show (k : Int) + 2 + 1 = m by omega, Int.emod_self]
+    exact ⟨b', hb1, hb2, (hval_at b').2.2 hmod, (hval_at (b' + 1)).1 (by omega)⟩
+
+/-- Finite-strip forcing for the entire periodic family `F_k` (`k : Nat`):
+    A finite height-2 strip of `F_k` of width `W = 3 * ((2k + 7) * N + (k + 3))` forces the
+    full period-`(9 + 3k)` window `[3(k + 3)N, 3(k + 3)(N + 1))` on rows `N` and `N + 1`. -/
+theorem periodicFamily_finiteStrip_forced (k N : Nat) (g : Grid)
+    (h0 : ∀ x : Int, 0 ≤ x → x < 3 * (((2 * (k : Int) + 7) * (N : Int)) + ((k : Int) + 3)) →
+      g x 0 = tileGrid (periodicSeq k) x 0)
+    (h1 : ∀ x : Int, 0 ≤ x → x < 3 * (((2 * (k : Int) + 7) * (N : Int)) + ((k : Int) + 3)) →
+      g x 1 = tileGrid (periodicSeq k) x 1)
+    (hstab : ∀ x y : Int,
+      1 ≤ x → x ≤ 3 * (((2 * (k : Int) + 7) * (N : Int)) + ((k : Int) + 3)) - 2 →
+      1 ≤ y → y ≤ (N : Int) → cellStable g x y) :
+    ∀ x : Int, 3 * ((k : Int) + 3) * (N : Int) ≤ x → x < 3 * ((k : Int) + 3) * ((N : Int) + 1) →
+      g x (N : Int) = tileGrid (periodicSeq k) x (N : Int) ∧
+      g x ((N : Int) + 1) = tileGrid (periodicSeq k) x ((N : Int) + 1) := by
+  let R : Int := (2 * (k : Int) + 7) * (N : Int) + ((k : Int) + 3)
+  have hforced := boundedSigmaPlus_finiteStrip_forced (k + 3) N (periodicSeq k)
+    (periodicSeq_isBoundedSigmaPlus k) g 0 R
+    (by simpa [R] using h0) (by simpa [R] using h1) (by simpa [R] using hstab)
+  have hL_eq : 3 * (0 + (N : Int) * ((k + 3 : Nat) : Int)) = 3 * ((k : Int) + 3) * (N : Int) := by
+    rw [show ((k + 3 : Nat) : Int) = (k : Int) + 3 by omega, Int.zero_add, Int.mul_comm (N : Int) ((k : Int) + 3),
+        Int.mul_assoc]
+  have hR_eq : 3 * (R - (N : Int) * (((k + 3 : Nat) : Int) + 1)) = 3 * ((k : Int) + 3) * ((N : Int) + 1) := by
+    dsimp only [R]
+    rw [show ((k + 3 : Nat) : Int) = (k : Int) + 3 by omega]
+    have hsub : (2 * (k : Int) + 7) * (N : Int) + ((k : Int) + 3) - (N : Int) * ((k : Int) + 3 + 1) =
+        ((k : Int) + 3) * ((N : Int) + 1) := by
+      have h1' : (2 * (k : Int) + 7) * (N : Int) = ((k : Int) + 3) * (N : Int) + ((k : Int) + 4) * (N : Int) := by
+        rw [← Int.add_mul]; congr 1; omega
+      have h2' : (N : Int) * ((k : Int) + 3 + 1) = ((k : Int) + 4) * (N : Int) := by
+        rw [Int.mul_comm]; congr 1
+      have h3' : ((k : Int) + 3) * ((N : Int) + 1) = ((k : Int) + 3) * (N : Int) + ((k : Int) + 3) := by
+        rw [Int.mul_add, Int.mul_one]
+      omega
+    rw [hsub, Int.mul_assoc]
+  intro x hxL hxR
+  exact hforced x (by omega) (by omega)
+
+/-- Extrementhusiast's #68 period-9 self-forcing still-life agar `B_+ = (ABC)^ℤ`. -/
+def Bplus : Grid := tileGrid (periodicSeq 0)
+
+/-- Horizontal mirror `B_-` of Extrementhusiast's period-9 pattern `B_+`. -/
+def Bminus : Grid := fun x y => Bplus (-x) y
+
+private def bplus5HasDead (rx : Fin 9) (ry : Fin 3) : Bool :=
+  let check (d : Nat) : Bool :=
+    let x := (rx.val + d) % 9
+    !tileCell (periodicSeq 0 ((x / 3 : Nat) : Int)) (x % 3) ry.val &&
+    !tileCell (periodicSeq 0 ((x / 3 : Nat) : Int)) (x % 3) ((ry.val + 1) % 3)
+  check 0 || check 1 || check 2 || check 3 || check 4
+
+private theorem bplus5HasDead_all (rx : Fin 9) (ry : Fin 3) :
+    bplus5HasDead rx ry = true := by
+  revert rx ry; decide
+
+private theorem Bplus_eval_mod (z y : Int) :
+    Bplus z y = tileCell (periodicSeq 0 (((z % 9).toNat / 3 : Nat) : Int))
+      ((z % 9).toNat % 3) (y % 3).toNat := by
+  unfold Bplus tileGrid
+  have hseq : periodicSeq 0 (z / 3) = periodicSeq 0 (((z % 9).toNat / 3 : Nat) : Int) := by
+    unfold periodicSeq
+    dsimp only
+    simp only [show ((0 + 3 : Nat) : Int) = (3 : Int) by omega]
+    have hm : (z / 3) % (3 : Int) = (((z % 9).toNat / 3 : Nat) : Int) % (3 : Int) := by omega
+    rw [hm]
+  have hx : (z % 3).toNat = (z % 9).toNat % 3 := by omega
+  rw [hseq, hx]
+
+/-- Every 5 consecutive columns of `B_+` (at any horizontal/vertical phase) contain a dead
+    height-2 column `(false, false)`. -/
+theorem Bplus_has_dead_in_5 (x0 dx dy : Int) :
+    ∃ d : Nat, d < 5 ∧
+      Bplus (x0 + (d : Int) + dx) dy = false ∧
+      Bplus (x0 + (d : Int) + dx) (dy + 1) = false := by
+  let rx : Fin 9 := ⟨((x0 + dx) % 9).toNat, by omega⟩
+  let ry : Fin 3 := ⟨(dy % 3).toNat, by omega⟩
+  have hall := bplus5HasDead_all rx ry
+  unfold bplus5HasDead at hall
+  dsimp only at hall
+  have hmatch : ∀ d : Nat,
+      Bplus (x0 + (d : Int) + dx) dy =
+        tileCell (periodicSeq 0 ((((rx.val + d) % 9) / 3 : Nat) : Int)) (((rx.val + d) % 9) % 3) ry.val ∧
+      Bplus (x0 + (d : Int) + dx) (dy + 1) =
+        tileCell (periodicSeq 0 ((((rx.val + d) % 9) / 3 : Nat) : Int)) (((rx.val + d) % 9) % 3) ((ry.val + 1) % 3) := by
+    intro d
+    rw [Bplus_eval_mod (x0 + (d : Int) + dx) dy, Bplus_eval_mod (x0 + (d : Int) + dx) (dy + 1)]
+    have hzx : ((x0 + (d : Int) + dx) % 9).toNat = (rx.val + d) % 9 := by
+      dsimp only [rx]; omega
+    have hzy : ((dy + 1) % 3).toNat = (ry.val + 1) % 3 := by
+      dsimp only [ry]; omega
+    rw [hzx, hzy]
+    exact ⟨rfl, rfl⟩
+  simp only [Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at hall
+  rcases hall with (((⟨c0a, c0b⟩ | ⟨c1a, c1b⟩) | ⟨c2a, c2b⟩) | ⟨c3a, c3b⟩) | ⟨c4a, c4b⟩
+  · exact ⟨0, by omega, by rw [(hmatch 0).1, c0a], by rw [(hmatch 0).2, c0b]⟩
+  · exact ⟨1, by omega, by rw [(hmatch 1).1, c1a], by rw [(hmatch 1).2, c1b]⟩
+  · exact ⟨2, by omega, by rw [(hmatch 2).1, c2a], by rw [(hmatch 2).2, c2b]⟩
+  · exact ⟨3, by omega, by rw [(hmatch 3).1, c3a], by rw [(hmatch 3).2, c3b]⟩
+  · exact ⟨4, by omega, by rw [(hmatch 4).1, c4a], by rw [(hmatch 4).2, c4b]⟩
+
+/-- Every 5 consecutive columns of `B_-` (at any horizontal/vertical phase) also contain
+    a dead height-2 column `(false, false)`. -/
+theorem Bminus_has_dead_in_5 (x0 dx dy : Int) :
+    ∃ d : Nat, d < 5 ∧
+      Bminus (x0 + (d : Int) + dx) dy = false ∧
+      Bminus (x0 + (d : Int) + dx) (dy + 1) = false := by
+  rcases Bplus_has_dead_in_5 (-(x0 + 4 + dx)) 0 dy with ⟨d', hd', h0, h1⟩
+  refine ⟨4 - d', by omega, ?_, ?_⟩
+  · unfold Bminus
+    simpa [show -(x0 + ((4 - d' : Nat) : Int) + dx) = -(x0 + 4 + dx) + (d' : Int) + 0 by omega] using h0
+  · unfold Bminus
+    simpa [show -(x0 + ((4 - d' : Nat) : Int) + dx) = -(x0 + 4 + dx) + (d' : Int) + 0 by omega] using h1
+
+/-- Inductive characterization of Törmä's #570 target language on `[0, n) × {yTop, yTop + 1}`:
+    a finite height-2 strip built from dead columns `(false, false)` and contiguous runs of
+    `B_+` or `B_-` (at arbitrary shifts `dx, dy`) separated by at least one dead column.
+    The `Bool` index records whether the prefix ends in a `B_±` run (`true`) or is empty /
+    ends in a dead column (`false`), ensuring runs are separated by `≥ 1` dead column. -/
+inductive DeadOrBpmPrefix (g : Grid) (yTop : Int) : Nat → Bool → Prop where
+  | empty : DeadOrBpmPrefix g yTop 0 false
+  | dead {n : Nat} {r : Bool} :
+      DeadOrBpmPrefix g yTop n r →
+      g (n : Int) yTop = false →
+      g (n : Int) (yTop + 1) = false →
+      DeadOrBpmPrefix g yTop (n + 1) false
+  | runBplus {a b : Nat} (dx dy : Int) :
+      DeadOrBpmPrefix g yTop a false →
+      a < b →
+      (∀ x : Nat, a ≤ x → x < b →
+        g (x : Int) yTop = Bplus ((x : Int) + dx) dy ∧
+        g (x : Int) (yTop + 1) = Bplus ((x : Int) + dx) (dy + 1)) →
+      DeadOrBpmPrefix g yTop b true
+  | runBminus {a b : Nat} (dx dy : Int) :
+      DeadOrBpmPrefix g yTop a false →
+      a < b →
+      (∀ x : Nat, a ≤ x → x < b →
+        g (x : Int) yTop = Bminus ((x : Int) + dx) dy ∧
+        g (x : Int) (yTop + 1) = Bminus ((x : Int) + dx) (dy + 1)) →
+      DeadOrBpmPrefix g yTop b true
+
+/-- Top-two-row predicate for Törmä's #570 target language on `[0, W) × {yTop, yTop + 1}`. -/
+def IsDeadAndBpmRuns (g : Grid) (yTop : Int) (W : Nat) : Prop :=
+  ∃ r : Bool, DeadOrBpmPrefix g yTop W r
+
+private theorem DeadOrBpmPrefix_false_end {g : Grid} {yTop : Int} {a : Nat}
+    (hp : DeadOrBpmPrefix g yTop a false) :
+    a = 0 ∨ (0 < a ∧ g ((a - 1 : Nat) : Int) yTop = false ∧ g ((a - 1 : Nat) : Int) (yTop + 1) = false) := by
+  cases hp with
+  | empty => exact Or.inl rfl
+  | @dead m _ _ h0 h1 =>
+    refine Or.inr ⟨by omega, ?_, ?_⟩
+    · simpa [show m + 1 - 1 = m by omega] using h0
+    · simpa [show m + 1 - 1 = m by omega] using h1
+
+/-- Every 5 consecutive columns of any strip in `DeadOrBpmPrefix g yTop n r` must contain
+    at least one dead column `(false, false)`. -/
+theorem DeadOrBpmPrefix_has_dead_in_5 {g : Grid} {yTop : Int} {n : Nat} {r : Bool}
+    (hd : DeadOrBpmPrefix g yTop n r) :
+    ∀ x0 : Nat, x0 + 5 ≤ n →
+      ∃ x : Nat, x0 ≤ x ∧ x < x0 + 5 ∧ g (x : Int) yTop = false ∧ g (x : Int) (yTop + 1) = false := by
+  induction hd with
+  | empty =>
+    intro x0 hx0; omega
+  | @dead m _ _ h0 h1 ih =>
+    intro x0 hx0
+    by_cases hlast : x0 + 5 ≤ m
+    · exact ih x0 hlast
+    · exact ⟨m, by omega, by omega, h0, h1⟩
+  | @runBplus a b dx dy hp _ hrun ih =>
+    intro x0 hx0
+    by_cases hsub : a ≤ x0
+    · rcases Bplus_has_dead_in_5 (x0 : Int) dx dy with ⟨d, hd5, hb0, hb1⟩
+      have hxin1 : a ≤ x0 + d := by omega
+      have hxin2 : x0 + d < b := by omega
+      rcases hrun (x0 + d) hxin1 hxin2 with ⟨hr0, hr1⟩
+      refine ⟨x0 + d, by omega, by omega, ?_, ?_⟩
+      · rw [hr0]; simpa [show ((x0 + d : Nat) : Int) + dx = (x0 : Int) + (d : Int) + dx by omega] using hb0
+      · rw [hr1]; simpa [show ((x0 + d : Nat) : Int) + dx = (x0 : Int) + (d : Int) + dx by omega] using hb1
+    · rcases DeadOrBpmPrefix_false_end hp with ha0 | ⟨hapos, hd0, hd1⟩
+      · omega
+      · by_cases hbefore : x0 + 5 ≤ a
+        · exact ih x0 hbefore
+        · exact ⟨a - 1, by omega, by omega, hd0, hd1⟩
+  | @runBminus a b dx dy hp _ hrun ih =>
+    intro x0 hx0
+    by_cases hsub : a ≤ x0
+    · rcases Bminus_has_dead_in_5 (x0 : Int) dx dy with ⟨d, hd5, hb0, hb1⟩
+      have hxin1 : a ≤ x0 + d := by omega
+      have hxin2 : x0 + d < b := by omega
+      rcases hrun (x0 + d) hxin1 hxin2 with ⟨hr0, hr1⟩
+      refine ⟨x0 + d, by omega, by omega, ?_, ?_⟩
+      · rw [hr0]; simpa [show ((x0 + d : Nat) : Int) + dx = (x0 : Int) + (d : Int) + dx by omega] using hb0
+      · rw [hr1]; simpa [show ((x0 + d : Nat) : Int) + dx = (x0 : Int) + (d : Int) + dx by omega] using hb1
+    · rcases DeadOrBpmPrefix_false_end hp with ha0 | ⟨hapos, hd0, hd1⟩
+      · omega
+      · by_cases hbefore : x0 + 5 ≤ a
+        · exact ih x0 hbefore
+        · exact ⟨a - 1, by omega, by omega, hd0, hd1⟩
+
+/-- An `N`-step upward B3/S23 still-life extension of a finite height-2 horizontal strip
+    `strip : Grid` of width `W` on `[0, W) × {0, 1}`. -/
+def isFiniteStripUpwardExt (strip g : Grid) (W N : Nat) : Prop :=
+  (∀ x : Int, 0 ≤ x → x < (W : Int) → g x 0 = strip x 0 ∧ g x 1 = strip x 1) ∧
+  (∀ x y : Int, 1 ≤ x → x ≤ (W : Int) - 2 → 1 ≤ y → y ≤ (N : Int) → cellStable g x y)
+
+/-- Formal statement of Ilkka Törmä's #570 single-bad-pattern condition at step horizon `N`:
+    whenever a finite height-2 strip of width `W` admits an `N`-step upward still-life
+    extension, it admits an `N`-step upward still-life extension whose top two rows
+    `{N, N + 1}` decompose into dead columns and runs of `B_+` / `B_-`. -/
+def Torma570Condition (N : Nat) : Prop :=
+  ∀ (W : Nat) (strip : Grid),
+    (∃ g0 : Grid, isFiniteStripUpwardExt strip g0 W N) →
+    ∃ g : Grid, isFiniteStripUpwardExt strip g W N ∧ IsDeadAndBpmRuns g (N : Int) W
+
+/-- Phase-aligned `F_1 = (AABC)^ℤ` tile sequence chosen so that row `y = N` always lands on
+    local tile row `ly = 1` of `(AABC)^ℤ` (where `A A` produces 6 consecutive non-dead columns). -/
+def f1ForStep (N : Nat) (b : Int) : Tile :=
+  if N % 3 = 0 then ((periodicSeq 1 b).shift).shift
+  else if N % 3 = 1 then periodicSeq 1 b
+  else (periodicSeq 1 b).shift
+
+private theorem f1ForStep_isBoundedSigmaPlus (N : Nat) :
+    isBoundedSigmaPlus 4 (f1ForStep N) := by
+  have hbase : isBoundedSigmaPlus 4 (periodicSeq 1) := periodicSeq_isBoundedSigmaPlus 1
+  unfold f1ForStep
+  by_cases h0 : N % 3 = 0
+  · simp only [h0, ↓reduceIte]; exact isBoundedSigmaPlus_shift2 4 (periodicSeq 1) hbase
+  · simp only [h0, ↓reduceIte]
+    by_cases h1 : N % 3 = 1
+    · simp only [h1, ↓reduceIte]; exact hbase
+    · simp only [h1, ↓reduceIte]; exact isBoundedSigmaPlus_shift 4 (periodicSeq 1) hbase
+
+private theorem f1ForStep_topRows (N : Nat) (x : Int) :
+    tileGrid (f1ForStep N) x (N : Int) = tileGrid (periodicSeq 1) x 1 ∧
+    tileGrid (f1ForStep N) x ((N : Int) + 1) = tileGrid (periodicSeq 1) x 2 := by
+  have hmod : N % 3 = 0 ∨ N % 3 = 1 ∨ N % 3 = 2 := by omega
+  rcases hmod with h | h | h
+  · have hf : f1ForStep N = fun b => ((periodicSeq 1 b).shift).shift := by
+      funext b; unfold f1ForStep; simp [h]
+    rw [hf, ← tileGrid_shift_y (periodicSeq 1) x (N : Int),
+        ← tileGrid_shift_y (periodicSeq 1) x ((N : Int) + 1)]
+    unfold tileGrid
+    have hy1 : (((N : Int) + 1) % 3).toNat = ((1 : Int) % 3).toNat := by omega
+    have hy2 : (((N : Int) + 1 + 1) % 3).toNat = ((2 : Int) % 3).toNat := by omega
+    rw [hy1, hy2]
+    exact ⟨rfl, rfl⟩
+  · have hf : f1ForStep N = periodicSeq 1 := by
+      funext b; unfold f1ForStep; simp [h]
+    rw [hf]
+    unfold tileGrid
+    have hy1 : ((N : Int) % 3).toNat = ((1 : Int) % 3).toNat := by omega
+    have hy2 : (((N : Int) + 1) % 3).toNat = ((2 : Int) % 3).toNat := by omega
+    rw [hy1, hy2]
+    exact ⟨rfl, rfl⟩
+  · have hf : f1ForStep N = fun b => (periodicSeq 1 b).shift := by
+      funext b; unfold f1ForStep; simp [h]
+    rw [hf, ← tileGrid_shift_y_neg (periodicSeq 1) x (N : Int),
+        ← tileGrid_shift_y_neg (periodicSeq 1) x ((N : Int) + 1)]
+    unfold tileGrid
+    have hy1 : (((N : Int) - 1) % 3).toNat = ((1 : Int) % 3).toNat := by omega
+    have hy2 : (((N : Int) + 1 - 1) % 3).toNat = ((2 : Int) % 3).toNat := by omega
+    rw [hy1, hy2]
+    exact ⟨rfl, rfl⟩
+
+/-- Complete finite-strip refutation of Törmä's #570 single-bad-pattern condition:
+    For EVERY `N : Nat`, there exists a finite height-2 horizontal strip `strip` of width
+    `W = 27 * N + 12` such that:
+    1. `strip` extends to a full-plane B3/S23 still life (`isStillLife strip`), hence is
+       extendable upward for `N` steps (and forever);
+    2. In EVERY `N`-step upward still-life extension `g` of `strip` on `[0, W)`,
+       - the forced 12-column interior window `[12 * N, 12 * N + 12)` at row `N` is not
+         period-9 (`∃ x, 12N ≤ x ∧ x + 9 < 12N + 12 ∧ g x N ≠ g (x + 9) N`),
+       - all 6 consecutive columns `[12 * N, 12 * N + 6)` on `{N, N + 1}` are non-dead, and
+       - the top two rows `{N, N + 1}` cannot decompose into dead columns and runs of
+         `B_+` / `B_-` (`¬ IsDeadAndBpmRuns g (N : Int) (27 * N + 12)`). -/
+theorem torma570_finiteStrip_refuted (N : Nat) :
+    let W : Nat := 27 * N + 12
+    let strip : Grid := tileGrid (f1ForStep N)
+    isStillLife strip ∧
+    ∀ g : Grid, isFiniteStripUpwardExt strip g W N →
+      (∃ x : Int, 12 * (N : Int) ≤ x ∧ x + 9 < 12 * (N : Int) + 12 ∧
+        g x (N : Int) ≠ g (x + 9) (N : Int)) ∧
+      (∀ d : Nat, d < 6 →
+        ¬ (g (12 * (N : Int) + (d : Int)) (N : Int) = false ∧
+           g (12 * (N : Int) + (d : Int)) ((N : Int) + 1) = false)) ∧
+      ¬ IsDeadAndBpmRuns g (N : Int) W := by
+  dsimp only
+  refine ⟨tileGrid_isStillLife (f1ForStep N), ?_⟩
+  intro g ⟨hinit, hstab⟩
+  let R : Int := 9 * (N : Int) + 4
+  have hW : ((27 * N + 12 : Nat) : Int) = 3 * R := by dsimp only [R]; omega
+  have hforced := boundedSigmaPlus_finiteStrip_forced 4 N (f1ForStep N)
+    (f1ForStep_isBoundedSigmaPlus N) g 0 R
+    (fun x hxL hxR => (hinit x (by omega) (by omega)).1)
+    (fun x hxL hxR => (hinit x (by omega) (by omega)).2)
+    (fun x y hxL hxR hy1 hyN => hstab x y (by omega) (by omega) hy1 hyN)
+  have hwin : ∀ d : Nat, d < 12 →
+      g (12 * (N : Int) + (d : Int)) (N : Int) = tileGrid (periodicSeq 1) (d : Int) 1 ∧
+      g (12 * (N : Int) + (d : Int)) ((N : Int) + 1) = tileGrid (periodicSeq 1) (d : Int) 2 := by
+    intro d hd12
+    have hfg := hforced (12 * (N : Int) + (d : Int)) (by omega) (by dsimp only [R]; omega)
+    have htop := f1ForStep_topRows N (12 * (N : Int) + (d : Int))
+    have hper : ∀ y : Int, tileGrid (periodicSeq 1) (12 * (N : Int) + (d : Int)) y =
+        tileGrid (periodicSeq 1) (d : Int) y := by
+      intro y
+      unfold tileGrid periodicSeq
+      dsimp only
+      have hdiv : ((12 * (N : Int) + (d : Int)) / 3) % (4 : Int) = ((d : Int) / 3) % (4 : Int) := by omega
+      have hrem : ((12 * (N : Int) + (d : Int)) % 3).toNat = ((d : Int) % 3).toNat := by omega
+      simp only [show ((1 + 3 : Nat) : Int) = (4 : Int) by omega]
+      rw [hdiv, hrem]
+    rw [hfg.1, hfg.2, htop.1, htop.2, hper 1, hper 2]
+    exact ⟨rfl, rfl⟩
+  have hnotp9 : ∃ x : Int, 12 * (N : Int) ≤ x ∧ x + 9 < 12 * (N : Int) + 12 ∧
+      g x (N : Int) ≠ g (x + 9) (N : Int) := by
+    refine ⟨12 * (N : Int), by omega, by omega, ?_⟩
+    have h0 := (hwin 0 (by omega)).1
+    have h9 := (hwin 9 (by omega)).1
+    rw [show 12 * (N : Int) + ((0 : Nat) : Int) = 12 * (N : Int) by omega] at h0
+    rw [show 12 * (N : Int) + ((9 : Nat) : Int) = 12 * (N : Int) + 9 by omega] at h9
+    rw [h0, h9]
+    decide
+  have h6nondead : ∀ d : Nat, d < 6 →
+      ¬ (g (12 * (N : Int) + (d : Int)) (N : Int) = false ∧
+         g (12 * (N : Int) + (d : Int)) ((N : Int) + 1) = false) := by
+    intro d hd6
+    rcases hwin d (by omega) with ⟨hr1, hr2⟩
+    rw [hr1, hr2]
+    have hd_cases : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 ∨ d = 4 ∨ d = 5 := by omega
+    rcases hd_cases with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  refine ⟨hnotp9, h6nondead, ?_⟩
+  rintro ⟨r, hpre⟩
+  rcases DeadOrBpmPrefix_has_dead_in_5 hpre (12 * N) (by omega) with ⟨x, hx1, hx2, hd0, hd1⟩
+  let d : Nat := x - 12 * N
+  have hd_lt : d < 6 := by omega
+  have hx_eq : (x : Int) = 12 * (N : Int) + (d : Int) := by dsimp only [d]; omega
+  rw [hx_eq] at hd0 hd1
+  exact h6nondead d hd_lt ⟨hd0, hd1⟩
+
+/-- Direct corollary: Ilkka Törmä's #570 single-bad-pattern condition fails for every `N : Nat`. -/
+theorem torma570_refuted : ∀ N : Nat, ¬ Torma570Condition N := by
+  intro N hT
+  rcases torma570_finiteStrip_refuted N with ⟨hsl, hall⟩
+  let W : Nat := 27 * N + 12
+  let strip : Grid := tileGrid (f1ForStep N)
+  have hext0 : ∃ g0 : Grid, isFiniteStripUpwardExt strip g0 W N :=
+    ⟨strip, fun _ _ _ => ⟨rfl, rfl⟩, fun x y _ _ _ _ => hsl x y⟩
+  rcases hT W strip hext0 with ⟨g, hgext, hpre⟩
+  exact (hall g hgext).2.2 hpre
 
 end StillLifeFinitization

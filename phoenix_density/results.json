@@ -73,7 +73,9 @@
     "rational_bound": "2857143/10000000",
     "decimal_bound": 0.2857143,
     "gap_above_2_over_7": 1.4285714e-8,
-    "statement": "10000000 * liveCount <= 2857143 * (X*Y*2) for every doubly-periodic period-2 phoenix agar satisfying NoVB34ST",
+    "statement": "10000000 * liveCount <= 2857143 * (X*Y*2) (and 10000000 * phasePop t <= 2857143 * (X*Y) for every phase t : Fin 2 of every period-2 phoenix agar with ¬IsGlobalVB)",
+    "rigidity_formalized_in_lean4": true,
+    "phase_pop_equality_formalized_in_lean4": true,
     "matches_counterexamples": true
   },
   "lean4": {
@@ -84,6 +86,12 @@
       "PhoenixDensity.phoenix_density_bound_3x3x2",
       "PhoenixDensity.phoenix_density_bound_3x3x2_novb",
       "PhoenixDensity.p2_phoenix_density_bound_3x4x2_novb",
+      "PhoenixDensity.PeriodicAgar.p2_phoenix_phasePop_eq",
+      "PhoenixDensity.PeriodicAgar.p2_phoenix_liveCount_eq",
+      "PhoenixDensity.PeriodicAgar.isGlobalVB_of_hasVB34ST",
+      "PhoenixDensity.PeriodicAgar.noVB34ST_of_not_isGlobalVB",
+      "PhoenixDensity.p2_phoenix_density_bound_of_not_vb",
+      "PhoenixDensity.p2_phoenix_phase_density_bound_of_not_vb",
       "PhoenixDensity.agar1_model_valid",
       "PhoenixDensity.agar2_model_valid",
       "PhoenixDensity.agar1_model_phoenix",
@@ -92,10 +100,13 @@
       "PhoenixDensity.agar2_model_pop",
       "PhoenixDensity.agar1_not_vb",
       "PhoenixDensity.agar2_not_vb",
+      "PhoenixDensity.agar1_model_not_globalVB",
+      "PhoenixDensity.agar2_model_not_globalVB",
       "PhoenixDensity.agars_distinct",
+      "PhoenixDensity.agars_inequivalent_d4_shift",
       "PhoenixDensity.density_gt_quarter"
     ],
-    "axioms": "propext, Classical.choice, Quot.sound, native_decide axioms"
+    "axioms": "Rigidity & phasePop equality: propext, Classical.choice, Quot.sound only; LP & counterexample checks: + native_decide axioms"
   },
   "python_verifier": "verify.py: ALL CHECKS PASSED"
 }

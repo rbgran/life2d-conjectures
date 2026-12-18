@@ -282,7 +282,7 @@ private def row5P2 (x : Fin X) (y : Fin Y) (t : Fin 2) : Nat :=
     (agar.cell (addMod agar.hX x 3) y t)
     (agar.cell (addMod agar.hX x 4) y t)
 
-private def row3P2 (x : Fin X) (y : Fin Y) (t : Fin 2) : Nat :=
+def row3P2 (x : Fin X) (y : Fin Y) (t : Fin 2) : Nat :=
   pack3
     (agar.cell (addMod agar.hX x 0) y t)
     (agar.cell (addMod agar.hX x 1) y t)
@@ -305,13 +305,13 @@ private theorem nextRow3_row5P2 (x : Fin X) (y : Fin Y) (t : Fin 2) :
   simp only [incMod_addMod] at h1 h2 ⊢
   rw [← h0, ← h1, ← h2]
 
-private theorem bit_row3P2_0 (x : Fin X) (y : Fin Y) (t : Fin 2) :
+theorem bit_row3P2_0 (x : Fin X) (y : Fin Y) (t : Fin 2) :
     bit (row3P2 agar x y t) 0 = agar.cell (addMod agar.hX x 0) y t := by
   unfold row3P2; cases agar.cell (addMod agar.hX x 0) y t <;> cases agar.cell (addMod agar.hX x 1) y t <;> cases agar.cell (addMod agar.hX x 2) y t <;> decide
-private theorem bit_row3P2_1 (x : Fin X) (y : Fin Y) (t : Fin 2) :
+theorem bit_row3P2_1 (x : Fin X) (y : Fin Y) (t : Fin 2) :
     bit (row3P2 agar x y t) 1 = agar.cell (addMod agar.hX x 1) y t := by
   unfold row3P2; cases agar.cell (addMod agar.hX x 0) y t <;> cases agar.cell (addMod agar.hX x 1) y t <;> cases agar.cell (addMod agar.hX x 2) y t <;> decide
-private theorem bit_row3P2_2 (x : Fin X) (y : Fin Y) (t : Fin 2) :
+theorem bit_row3P2_2 (x : Fin X) (y : Fin Y) (t : Fin 2) :
     bit (row3P2 agar x y t) 2 = agar.cell (addMod agar.hX x 2) y t := by
   unfold row3P2; cases agar.cell (addMod agar.hX x 0) y t <;> cases agar.cell (addMod agar.hX x 1) y t <;> cases agar.cell (addMod agar.hX x 2) y t <;> decide
 
@@ -331,7 +331,7 @@ private def keyTY34 (x : Fin X) (y : Fin Y) (t : Fin 2) : Nat :=
                   (row3P2 agar x (addMod agar.hY y 2) t1)
   k0 ||| (k1 <<< 9)
 
-private def keyW34 (x : Fin X) (y : Fin Y) (t : Fin 2) : Nat :=
+def keyW34 (x : Fin X) (y : Fin Y) (t : Fin 2) : Nat :=
   key34 (row3P2 agar x y t) (row3P2 agar x (addMod agar.hY y 1) t)
         (row3P2 agar x (addMod agar.hY y 2) t) (row3P2 agar x (addMod agar.hY y 3) t)
 
@@ -340,7 +340,7 @@ def PeriodicAgar.NoVB34ST : Prop :=
   ∀ (x : Fin X) (y : Fin Y) (t : Fin 2),
     isVB34ST (keyW34 agar x y t) (keyW34 agar x y (incMod agar.hT t)) = false
 
-private theorem incMod_incMod_2 (t : Fin 2) : incMod agar.hT (incMod agar.hT t) = t := by
+theorem incMod_incMod_2 (t : Fin 2) : incMod agar.hT (incMod agar.hT t) = t := by
   apply Fin.ext
   have ht := t.isLt
   simp only [incMod]

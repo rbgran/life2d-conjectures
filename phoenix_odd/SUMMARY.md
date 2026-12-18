@@ -9,7 +9,7 @@ Lean 4 formalization: `phoenix_odd/lean4/` (Lean `v4.37.1`, zero Mathlib, zero `
 
 - **Status:** **DISPROVED** (and formally verified in Lean 4: `PhoenixOdd.conjecture_503_disproved`).
 - **Thread context:** Post #505 (hotdogPi, 6 minutes after #503) already gave a 75-cell `43×18` period-2 phoenix counterexample.
-- **New record 39-cell, `16×18` counterexample (CaDiCaL SAT, asymmetric, formally verified in `PhoenixOdd.oddPhoenix39_valid`):** Fits in `18×18`, whereas **no odd-population p2 phoenix of any symmetry fits in `17×17`** (UNSAT in 108.7 s), making `18` the exact minimum square bounding-box side.
+- **New record 39-cell, `16×18` counterexample (CaDiCaL SAT, asymmetric, formally verified in `PhoenixOdd.oddPhoenix39_valid`):** Fits in `18×18`, whereas **no odd-population p2 phoenix of any symmetry fits in `17×17`** (external CaDiCaL UNSAT search in 108.7 s), making `18` the exact minimum square bounding-box side.
   ```
   x = 16, y = 18, rule = B3/S23
   11bo$11bobo$9bo$14b2o$8b2o$3bo10bo$3bobobo4bo$bo8bobo$6bobo$2o7bo$6b2o3bo$2bobo6bobo$4bo3bo$14b2o$8b2o$14bo$10bobo$12bo!
