@@ -1,6 +1,10 @@
 import PhoenixDensity
 #print axioms PhoenixDensity.phoenix_density_bound_3x3x2
 #print axioms PhoenixDensity.scorePhx_le_of_5x5
+#print axioms PhoenixDensity.phoenix_density_bound_3x3x2_novb
+#print axioms PhoenixDensity.score33NoVB_le_of_5x5
+#print axioms PhoenixDensity.p2_phoenix_density_bound_3x4x2_novb
+#print axioms PhoenixDensity.score34P2_le_of_5x6
 #print axioms PhoenixDensity.agar1_succ
 #print axioms PhoenixDensity.agar1_model_valid
 #print axioms PhoenixDensity.agar1_model_phoenix

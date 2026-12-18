@@ -1,5 +1,6 @@
 {
-  "conjecture": "B34/S23 has only 5 still lifes (ConwayLife t=3180 #19 by praosylen, #357 by Supersuthiastic; originally Tropylium 2014, forum t=1528)",
+  "conjecture": "B34/S23 has only 5 finite 8-connected still lifes up to D4 and translation (ConwayLife t=3180 #19 by praosylen, #357 by Supersuthiastic; originally Tropylium 2014, forum t=1528)",
+  "status": "PROVED (complete arbitrary-size Lean 4 proof, 0 errors, 0 warnings, 0 sorry)",
   "five_known": {
     "block": 4,
     "boat": 5,
@@ -7,42 +8,63 @@
     "beehive": 6,
     "long_ship": 8
   },
-  "interpretation": "'Only 5' must mean 5 strict/8-connected still lifes up to D4 and translation: well-separated unions of them are still lifes (proved in Lean: still_append_of_separated), so there are infinitely many finite still lifes as constellations.",
   "not_still_lifes_in_B34S23": [
     "tub",
     "loaf",
     "pond",
     "long boat"
   ],
-  "sat_search": {
-    "solver": "CaDiCaL 1.9.5 via python-sat",
-    "encoding": "still-life constraints on W x H box plus halo; pattern touches all four borders (exact bounding box); 8-connectivity via root + decreasing level numbers; all placements of the 5 known still lifes (all D4 images) excluded as exact matches",
-    "boxes": "all W x H with 2<=W,H<=14",
-    "instances": 169,
-    "satisfiable": 0,
-    "max_seconds": 139.85987496376038,
-    "conclusion": "No 8-connected B34/S23 still life other than block, boat, ship, beehive, long ship has bounding box within 14x14."
+  "proof_method": {
+    "invariant": "7-cell period-5 horizontal wave Wave(S, k): (k,0) in S, (k,1),(k,2),(k,3),(k+1,4),(k+1,5),(k+3,6) not in S",
+    "top_corner_certificate": {
+      "window": "[-8, 9] x [0, 10] in corner half-plane (y > 0 or (y = 0 and x >= 0))",
+      "cell_vars": 190,
+      "cell_clauses": 1056,
+      "hyp_clauses": 13,
+      "lrat_steps": 705,
+      "hints": 3552
+    },
+    "wave_step_certificate": {
+      "window": "[-2, 12] x [0, 10] in upper half-plane (y >= 0)",
+      "cell_vars": 165,
+      "cell_clauses": 575,
+      "hyp_clauses": 8,
+      "lrat_steps": 402,
+      "hints": 1845
+    },
+    "closure": "Wave(T, 0) => forall n, (5*n, 0) in T, contradicting finiteness of T : List Cell; hence T contains one of the 11 oriented known placements with dead halo, which equals T when 8-connected."
   },
-  "bruteforce_check": "Independent Python enumeration of all still lifes inside 4x4 boxes found exactly the 5 known classes.",
-  "observations": [
-    "No finite B34/S23 still life (connected or not) inside a 14x14 box contains three orthogonally consecutive live cells (SAT UNSAT); the known five have orthogonal runs of length at most 2.",
-    "Three orthogonally consecutive live cells are locally consistent in windows of radius up to 6 with free boundary, so any obstruction is non-local / uses finiteness and the outer boundary.",
-    "Three diagonally consecutive live cells do occur (e.g. long ship).",
-    "Infinite stable wicks exist (Tropylium), so the finiteness hypothesis is essential."
-  ],
   "lean4": {
     "path": "b34s23_still_lifes/lean4",
     "toolchain": "leanprover/lean4:v4.37.1, no Mathlib",
-    "build": "lake clean && lake build: success, 0 errors, 0 warnings, 0 sorry",
-    "theorems": {
-      "block_still/boat_still/ship_still/beehive_still/longship_still": "the five known patterns are B34/S23 still lifes",
-      "tub_not_still/loaf_not_still/pond_not_still/longboat_not_still": "these Life still lifes are not B34/S23 still lifes",
-      "dead_outside_halo": "dead cells outside the halo have 0 live neighbours",
-      "still_append_of_separated": "union of two well-separated (Chebyshev distance >= 3) still lifes is a still life",
-      "no_three_on_top_row": "on a topmost row of a still life, no three horizontally consecutive live cells"
-    },
-    "axioms": "all listed theorems: [propext, Classical.choice, Quot.sound]"
-  },
-  "status": "PARTIAL: full conjecture (every finite still life is a well-separated union of the five) is NOT proved; SAT supports it up to 14x14 bounding boxes.",
-  "prior_claim": "g0t0 posted on forum t=1528 (Sep 25, 2026) a claimed proof sketch 'by enumerating all the case (about 30)'; no complete write-up was visible."
+    "build": "lake clean && lake build: success in 30s, 0 errors, 0 warnings, 0 sorry",
+    "key_theorems": [
+      "B34S23.LRAT.checkSteps_sound",
+      "B34S23.validCellClause_sound",
+      "B34S23.matchesHypClause_sound",
+      "B34S23.CertWave.wave_step_zero",
+      "B34S23.CertCorner.top_corner_dichotomy",
+      "B34S23.not_wave_zero",
+      "B34S23.exists_isolated_known_component",
+      "B34S23.b34s23_still_life_classification"
+    ],
+    "axioms": {
+      "soundness_theorems": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "main_theorems": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "B34S23.CertWave.cellSpecs_valid._native.native_decide.ax_1_1",
+        "B34S23.CertWave.hypSpecs_valid._native.native_decide.ax_1_1",
+        "B34S23.CertWave.proof_valid._native.native_decide.ax_1_1",
+        "B34S23.CertCorner.cellSpecs_valid._native.native_decide.ax_1_1",
+        "B34S23.CertCorner.hypSpecs_valid._native.native_decide.ax_1_1",
+        "B34S23.CertCorner.proof_valid._native.native_decide.ax_1_1"
+      ]
+    }
+  }
 }

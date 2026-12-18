@@ -24,30 +24,76 @@
     }
   ],
   "denser_non_vb_phoenix_found": false,
-  "bound_3x3x2": {
+  "sat_search": {
+    "scripts": [
+      "sat_search_dense.py",
+      "sat_higher_p.py"
+    ],
+    "target": "non-VB phoenix with average density > 2/7",
+    "total_tasks": 1024,
+    "unsat": 416,
+    "timeouts": 608,
+    "hits": 0,
+    "scope": "P=2,4,6 rectangular and skewed tori (up to 16x16 for P=2, area <= 48 for P=4, area <= 36 for P=6)"
+  },
+  "bound_3x3x2_universal": {
     "certificate": "cert33_int.json / cert33_tables.json",
+    "window": "3x3x2",
+    "exclusion": "none",
     "D": 12,
     "max_score": 54,
     "bound_score": 54,
+    "rational_bound": "1/2",
+    "decimal_bound": 0.5,
     "statement": "2 * liveCount <= X*Y*T for every doubly-periodic phoenix agar (average density <= 1/2)",
     "tight": true
+  },
+  "bound_3x3x2_novb_general": {
+    "certificate": "cert33_novb_tables.npz / Bound3x3x2NoVB.lean",
+    "window": "3x3x2",
+    "period": "general (any T >= 1)",
+    "exclusion": "NoVB33ST: no 3x3x2 space-time window equals any of the 8 exact 3x3x2 Venetian-Blinds motifs",
+    "D": 10000000,
+    "max_score": 3836790,
+    "bound_score": 3836790,
+    "lp_optimum": 0.383678826,
+    "rational_bound": "383679/1000000",
+    "decimal_bound": 0.383679,
+    "statement": "1000000 * liveCount <= 383679 * X*Y*T for every doubly-periodic phoenix agar satisfying NoVB33ST"
+  },
+  "bound_3x4x2_novb_p2": {
+    "certificate": "cert34_p2_novb_tables.npz / Bound3x4x2P2.lean",
+    "window": "3x4x2",
+    "period": 2,
+    "exclusion": "NoVB34ST: no 3x4x2 space-time window equals any of the 8 exact 3x4x2 Venetian-Blinds motifs",
+    "D": 70000000,
+    "max_score": 40000002,
+    "bound_score": 40000002,
+    "lp_optimum": "2/7 (diff -8.3e-16)",
+    "rational_bound": "2857143/10000000",
+    "decimal_bound": 0.2857143,
+    "gap_above_2_over_7": 1.4285714e-8,
+    "statement": "10000000 * liveCount <= 2857143 * (X*Y*2) for every doubly-periodic period-2 phoenix agar satisfying NoVB34ST",
+    "matches_counterexamples": true
   },
   "lean4": {
     "toolchain": "leanprover/lean4:v4.37.1",
     "mathlib": false,
-    "build": "exit 0, 0 errors, 0 warnings, 0 sorry",
+    "build": "lake clean && lake build: exit 0, 0 errors, 0 warnings, 0 sorry",
     "theorems": [
-      "phoenix_density_bound_3x3x2",
-      "agar1_model_valid",
-      "agar2_model_valid",
-      "agar1_model_phoenix",
-      "agar2_model_phoenix",
-      "agar1_model_pop",
-      "agar2_model_pop",
-      "agar1_not_vb",
-      "agar2_not_vb",
-      "agars_distinct",
-      "density_gt_quarter"
+      "PhoenixDensity.phoenix_density_bound_3x3x2",
+      "PhoenixDensity.phoenix_density_bound_3x3x2_novb",
+      "PhoenixDensity.p2_phoenix_density_bound_3x4x2_novb",
+      "PhoenixDensity.agar1_model_valid",
+      "PhoenixDensity.agar2_model_valid",
+      "PhoenixDensity.agar1_model_phoenix",
+      "PhoenixDensity.agar2_model_phoenix",
+      "PhoenixDensity.agar1_model_pop",
+      "PhoenixDensity.agar2_model_pop",
+      "PhoenixDensity.agar1_not_vb",
+      "PhoenixDensity.agar2_not_vb",
+      "PhoenixDensity.agars_distinct",
+      "PhoenixDensity.density_gt_quarter"
     ],
     "axioms": "propext, Classical.choice, Quot.sound, native_decide axioms"
   },

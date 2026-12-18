@@ -5,3 +5,14 @@ import PhoenixOdd.CNFBridge
 import PhoenixOdd.NoPeriod3
 import PhoenixOdd.P5Certs
 import PhoenixOdd.NoPeriod5
+import PhoenixOdd.P7Tables
+import PhoenixOdd.P7CertsBase
+import PhoenixOdd.P7CertsOrb8_0
+import PhoenixOdd.P7CertsOrb8_1
+import PhoenixOdd.P7CertsOrb8_2
+import PhoenixOdd.P7CertsOrb8_3
+import PhoenixOdd.P7CertsOrb3_0
+import PhoenixOdd.P7CertsOrb3_1
+import PhoenixOdd.P7CertsOrb3_2
+import PhoenixOdd.P7CertsOrb3_3
+import PhoenixOdd.NoPeriod7

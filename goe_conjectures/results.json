@@ -20,124 +20,43 @@
       "lean_theorem": "GoeConj.rectPatch_not_orphan"
     },
     "finite_repetitions_as_finite_patterns_with_dead_exterior": {
-      "status": "NOT proved for all m, n. Verified by SAT for all 512 patterns on the listed tile grids; every instance had a predecessor supported within a margin of 2 cells beyond the (3m+2) x (3n+2) halo.",
-      "small_scan": {
-        "1x1_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
+      "status": "COMPLETELY PROVED AND FORMALLY VERIFIED IN LEAN 4 for all 512 3x3 patterns and all m, n >= 1.",
+      "d4_orbits_closed": 102,
+      "d4_orbits_total": 102,
+      "patterns_closed": 512,
+      "patterns_total": 512,
+      "threshold": "M_0 = 3, N_0 = 3 (9-slice covers all m >= 3, n >= 3; 1D periodic strips cover m in {1,2}, n >= 3 and n in {1,2}, m >= 3; finite boxes cover m, n in {1,2})",
+      "construction_parameters": {
+        "nine_slice_102": {
+          "3x3 D=2 pad=2": 8,
+          "6x6 D=2 pad=2": 77,
+          "6x6 D=3 pad=2": 4,
+          "6x6 D=3 pad=3": 10,
+          "6x6 D=3 pad=4": 2,
+          "3x3 D=3 pad=2": 1
         },
-        "1x2_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
+        "thin_horiz_204": {
+          "Px=3 D=2 pad=2": 78,
+          "Px=6 D=2 pad=2": 122,
+          "Px=6 D=3 pad=2": 3,
+          "Px=6 D=3 pad=3": 1
         },
-        "2x2_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
+        "thin_vert_204": {
+          "Py=3 D=2 pad=2": 55,
+          "Py=6 D=2 pad=2": 145,
+          "Py=6 D=3 pad=2": 3,
+          "Py=3 D=3 pad=2": 1
         },
-        "1x3_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
+        "finite_boxes_408": {
+          "pad=2": 408
         },
-        "2x3_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
-        },
-        "3x3_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
-        },
-        "1x4_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
-        },
-        "2x4_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
-        },
-        "3x4_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
-        },
-        "4x4_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
-        }
+        "lean_normalization": "All periodic interiors/strips normalized to period 6 in Lean 4 (FiniteCerts.lean)"
       },
-      "big_scan": {
-        "5x5_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
-        },
-        "6x6_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
-        },
-        "1x8_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
-        },
-        "3x8_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
-        },
-        "8x8_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
-        },
-        "10x10_tiles": {
-          "patterns": 512,
-          "predecessors_found": 512,
-          "margins_used": [
-            2
-          ]
-        }
-      },
-      "framed_grid_search": "framed.py restricts the predecessor interior to a periodic predecessor and solves for the boundary frame. The full scan (framed_scan.py) was stopped before it produced output; there are no framed-grid findings."
+      "certificates": "complete_102_certs.json",
+      "lean_theorems": [
+        "GoeConj.finiteRect_hasFiniteParent",
+        "GoeConj.finiteRect_not_garden_of_eden"
+      ]
     }
   },
   "conjecture_2": {
@@ -149,29 +68,59 @@
   "lean": {
     "project": "lean4/",
     "toolchain": "leanprover/lean4:v4.37.1",
-    "build": "lake build: success, 0 errors, 0 warnings after cleanup, 0 sorry",
+    "build": "lake clean && lake build: success (17 jobs), 0 errors, 0 warnings, 0 sorry, 0 external dependencies (no Mathlib)",
+    "modules": [
+      "GoeConj/Life.lean",
+      "GoeConj/Certs.lean",
+      "GoeConj/Main.lean",
+      "GoeConj/Symmetry.lean",
+      "GoeConj/FiniteCerts.lean",
+      "GoeConj/FiniteProof.lean"
+    ],
     "axioms": {
       "checkCert_sound": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "certs_checked": [
+      "checkBox_sound": [
         "propext",
         "Classical.choice",
-        "certs_checked._native.native_decide.ax_1_1"
+        "Quot.sound"
+      ],
+      "checkThinHoriz_sound": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "checkNineSlice_sound": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
       ],
       "tiling_hasParent": [
         "propext",
         "Classical.choice",
         "Quot.sound",
-        "certs_checked._native.native_decide.ax_1_1"
+        "native_decide"
       ],
       "rectPatch_not_orphan": [
         "propext",
         "Classical.choice",
         "Quot.sound",
-        "certs_checked._native.native_decide.ax_1_1"
+        "native_decide"
+      ],
+      "finiteRect_hasFiniteParent": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "native_decide (6 checks: canonCerts_checked, d4Table_checked, 4 D4 tileBit/lt tables)"
+      ],
+      "finiteRect_not_garden_of_eden": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "native_decide (same 6 checks)"
       ]
     }
   }

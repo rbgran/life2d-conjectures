@@ -1,6 +1,7 @@
 # Axiom audit (#print axioms), Lean 4.37.1
 
 Generated in the assembled repository after `bash verify_all.sh`.
+"standard" = propext, Classical.choice, Quot.sound.
 
 ## pop_growth_bound
 'PopGrowth.pop_growth_3n_minus_6' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -28,6 +29,10 @@ Generated in the assembled repository after `bash verify_all.sh`.
 ## phoenix_density
 'PhoenixDensity.phoenix_density_bound_3x3x2' depends on axioms: [propext, Classical.choice, Quot.sound,
   all_phx_cert, mask3_sound_bot, mask3_sound_top  (native_decide)]
+'PhoenixDensity.phoenix_density_bound_3x3x2_novb' depends on axioms: [propext, Classical.choice, Quot.sound,
+  all_phx33_novb_cert, mask3NV_sound_bot, mask3NV_sound_top  (native_decide)]
+'PhoenixDensity.p2_phoenix_density_bound_3x4x2_novb' depends on axioms: [propext, Classical.choice, Quot.sound,
+  all_p2_3x4x2_cert, mask3P2_sound_bot, mask3P2_sound_top, reach34_sound  (native_decide)]
 'PhoenixDensity.agar1_model_phoenix' depends on axioms: [propext, Classical.choice, native_decide]
 'PhoenixDensity.agar2_model_phoenix' depends on axioms: [propext, Classical.choice, native_decide]
 'PhoenixDensity.agar1_not_vb' depends on axioms: [propext, Classical.choice, native_decide]
@@ -44,17 +49,35 @@ Generated in the assembled repository after `bash verify_all.sh`.
 'PhoenixOdd.no_p3_phoenix' depends on axioms: [propext, Classical.choice, Quot.sound, LRAT native_decide]
 'PhoenixOdd.p5_no_heavy_2x2' depends on axioms: [propext, Classical.choice, Quot.sound, LRAT native_decide]
 'PhoenixOdd.no_p5_phoenix' depends on axioms: [propext, Classical.choice, Quot.sound, 10 LRAT native_decide axioms]
+'PhoenixOdd.p7_no_heavy_2x2' depends on axioms: [propext, Classical.choice, Quot.sound, LRAT native_decide]
+'PhoenixOdd.no_p7_phoenix' depends on axioms: [propext, Classical.choice, Quot.sound,
+  25 LRAT native_decide axioms + 4 prime-implicate table native_decide axioms (pi99, pi95, pi87, pi79)]
 
 ## goe_conjectures
 'GoeConj.checkCert_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'GoeConj.certs_checked' depends on axioms: [propext, Classical.choice, native_decide]
 'GoeConj.tiling_hasParent' depends on axioms: [propext, Classical.choice, Quot.sound, native_decide]
 'GoeConj.rectPatch_not_orphan' depends on axioms: [propext, Classical.choice, Quot.sound, native_decide]
+'GoeConj.checkBox_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoeConj.checkThinHoriz_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoeConj.checkNineSlice_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoeConj.finiteRect_hasFiniteParent' depends on axioms: [propext, Classical.choice, Quot.sound,
+  canonCerts_checked, d4Table_checked and D4 table native_decide axioms]
+'GoeConj.finiteRect_not_garden_of_eden' depends on axioms: [propext, Classical.choice, Quot.sound,
+  canonCerts_checked, d4Table_checked and D4 table native_decide axioms]
 
 ## b34s23_still_lifes
 'B34S23.block_still', 'boat_still', 'ship_still', 'beehive_still', 'longship_still',
 'tub_not_still', 'loaf_not_still', 'pond_not_still', 'longboat_not_still',
 'dead_outside_halo', 'still_append_of_separated', 'no_three_on_top_row'
   all depend on axioms: [propext, Classical.choice, Quot.sound]
+'B34S23.CertCorner.top_corner_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound,
+  CertCorner.cellSpecs_valid, hypSpecs_valid, proof_valid  (native_decide)]
+'B34S23.CertWave.wave_step_zero' depends on axioms: [propext, Classical.choice, Quot.sound,
+  CertWave.cellSpecs_valid, hypSpecs_valid, proof_valid  (native_decide)]
+'B34S23.exists_isolated_known_component' depends on axioms: [propext, Classical.choice, Quot.sound,
+  + the 6 CertCorner/CertWave native_decide axioms above]
+'B34S23.b34s23_still_life_classification' depends on axioms: [propext, Classical.choice, Quot.sound,
+  + the 6 CertCorner/CertWave native_decide axioms above]
 
 No theorem depends on sorryAx.

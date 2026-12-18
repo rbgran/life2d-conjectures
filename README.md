@@ -15,10 +15,10 @@ with its summary, and where applicable standalone Python verifiers and certifica
 | 2 | [`pop_growth_bound/`](pop_growth_bound/) | Exact next-generation population bound: any finite `B3/S23` pattern with `n ≥ 5` live cells has at most `3n − 6` live cells in the next generation (tight) | `PopGrowth.pop_growth_3n_minus_6`, `tight_line` | Proved | standard only, pure combinatorial, no `native_decide` |
 | 3 | [`line_dieout/`](line_dieout/) | Complete `1×n` line die-out conjecture: the `1×n` line dies out iff `n ∈ {1, 2, 6, 14, 15, 18, 19, 23, 24}` | `LineDieout.main_conjecture` | Proved | theory standard only; finite certificates use `native_decide` |
 | 4 | [`still_life_finitization/`](still_life_finitization/) | Disproof of Ilkka Törmä's `#570` finitization condition via the uncountable `4/9`-density self-forcing shift `Σ_+` (the full still-life finitization conjecture remains open) | `StillLifeFinitization.sigmaPlus_forced_forever`, `periodicFamily_forced_forever`, `periodicFamily_not_dead_on_row`, `F1_not_period9_on_row` | `#570` condition refuted | standard only |
-| 5 | [`phoenix_density/`](phoenix_density/) | Disproof of the phoenix `1/4` density conjecture (`#324`): two inequivalent `7×14` non-venetian-blinds period-2 phoenix agars of phase density `28/98 = 2/7`; plus a tight universal bound `≤ 1/2` for every doubly-periodic phoenix agar | `PhoenixDensity.agar1_model_phoenix`, `agar2_model_phoenix`, `agar1_model_pop`, `agar1_not_vb`, `agar2_not_vb`, `agars_distinct`, `density_gt_quarter`, `phoenix_density_bound_3x3x2` | `#324` disproved | standard + `native_decide` |
-| 6 | [`phoenix_odd/`](phoenix_odd/) | Disproof of the odd-population phoenix conjecture (`#503`) with a **39-cell `16×18` record** period-2 phoenix (`18×18` is the minimum square bounding box); pure structural symmetry theorems; `#261–#263`: no nonempty period-1, period-3 or period-5 phoenix exists, finite or infinite | `PhoenixOdd.conjecture_503_disproved`, `oddPhoenix39_valid`, `p2_phoenix_constant_pop`, `p2_phoenix_c2_even_pop`, `no_p1_phoenix`, `no_p3_phoenix`, `p5_no_heavy_2x2`, `no_p5_phoenix` | `#503` disproved; `p1/p3/p5` impossible | symmetry theorems standard only; LRAT-checked `p3`/`p5` proofs use `native_decide` |
-| 7 | [`goe_conjectures/`](goe_conjectures/) | Garden-of-Eden conjecture (`#4`): all 512 doubly-periodic `3×3` tilings have a periodic predecessor on a torus of at most `6×6`, so no `3m×3n` rectangular repetition (as a sub-patch) is an orphan. The literal finite-pattern version, surrounded by dead cells, remains open | `GoeConj.tiling_hasParent`, `GoeConj.rectPatch_not_orphan` | Periodic version proved; literal finite version open | standard + `native_decide` |
-| 8 | [`b34s23_still_lifes/`](b34s23_still_lifes/) | `B34/S23` still-life conjectures (`#19`, `#357`): CaDiCaL SAT shows no 6th 8-connected still life fits in any bounding box up to `14×14`; Lean proves the five known still lifes, that tub/loaf/pond/long boat are not still lifes, the constellation separation theorem and a top-row boundary lemma | `B34S23.block_still`, …, `longship_still`, `still_append_of_separated`, `no_three_on_top_row` | Partial (arbitrary size not proved) | standard only |
+| 5 | [`phoenix_density/`](phoenix_density/) | Disproof of the phoenix `1/4` density conjecture (`#324`): two inequivalent `7×14` non-venetian-blinds period-2 phoenix agars of phase density `28/98 = 2/7`. Upper bounds for phoenix agars: universal `≤ 1/2`; general-period No-VB `≤ 383679/1000000 = 0.383679`; **period-2 No-VB `≤ 2857143/10000000 = 0.2857143`**, matching the `2/7` counterexamples (so `2/7` is optimal up to `1.43×10⁻⁸` for period-2 No-VB phoenix agars) | `PhoenixDensity.agar1_model_phoenix`, `agar2_model_phoenix`, `agar1_not_vb`, `agar2_not_vb`, `agars_distinct`, `phoenix_density_bound_3x3x2`, `phoenix_density_bound_3x3x2_novb`, `p2_phoenix_density_bound_3x4x2_novb` | `#324` disproved; period-2 No-VB maximum pinned to `2/7` | standard + `native_decide` |
+| 6 | [`phoenix_odd/`](phoenix_odd/) | Disproof of the odd-population phoenix conjecture (`#503`) with a **39-cell `16×18` record** period-2 phoenix (`18×18` is the minimum square bounding box); pure structural symmetry theorems; `#261–#263`: no nonempty period-1, period-3, period-5 **or period-7** phoenix exists, finite or infinite (p7 via 25 trimmed LRAT certificates over all 10 D4 birth orbits) | `PhoenixOdd.conjecture_503_disproved`, `oddPhoenix39_valid`, `p2_phoenix_constant_pop`, `p2_phoenix_c2_even_pop`, `no_p1_phoenix`, `no_p3_phoenix`, `p5_no_heavy_2x2`, `no_p5_phoenix`, `p7_no_heavy_2x2`, `no_p7_phoenix` | `#503` disproved; `p1/p3/p5/p7` impossible | symmetry theorems standard only; LRAT-checked `p3`/`p5`/`p7` proofs use `native_decide` |
+| 7 | [`goe_conjectures/`](goe_conjectures/) | Garden-of-Eden conjecture (`#4`), **literal finite-pattern version proved**: for all 512 `3×3` patterns and all `m, n ≥ 1`, the finite `3m×3n` rectangular repetition surrounded by dead cells has a finite-support predecessor (918 CaDiCaL certificates over the 102 D4 orbits, normalized to period 6). Also: all 512 doubly-periodic `3×3` tilings have a periodic predecessor on a torus of at most `6×6` | `GoeConj.finiteRect_hasFiniteParent`, `GoeConj.finiteRect_not_garden_of_eden`, `GoeConj.tiling_hasParent`, `GoeConj.rectPatch_not_orphan` | Proved (conjecture 1) | standard + `native_decide` |
+| 8 | [`b34s23_still_lifes/`](b34s23_still_lifes/) | `B34/S23` still-life conjectures (`#19`, `#357`), **complete arbitrary-size proof**: every finite 8-connected `B34/S23` still life is a translate and D4 symmetry of `block`, `boat`, `ship`, `beehive` or `longship`; every nonempty finite `B34/S23` still life contains an 8-isolated copy of one of them. Uses a 705-step LRAT corner certificate (`CertCorner`) and a 402-step LRAT wave certificate (`CertWave`) | `B34S23.exists_isolated_known_component`, `B34S23.b34s23_still_life_classification`, `block_still`, …, `longship_still`, `still_append_of_separated` | Proved (arbitrary size) | standard + 6 isolated `native_decide` certificate checks |
 
 "Standard" means Lean's three standard axioms `propext`, `Classical.choice`, `Quot.sound`. `native_decide`
 adds compiler-trust axioms for finite exhaustive checks. No suite uses `sorry`.
@@ -57,7 +57,7 @@ Standalone Python verifiers (independent of Lean, standard library only):
 ```bash
 python3 agar_density/verify_bound.py     # 3x3x2 and 3x4x2 certificates, tables read from the Lean sources
 python3 agar_density/verify_4x4x2.py     # 4x4x2 record certificate (re-enumerates ~1.0e8 windows; ~10+ min)
-python3 phoenix_density/verify.py        # #324 counterexamples + 3x3x2 phoenix certificate; prints ALL CHECKS PASSED
+python3 phoenix_density/verify.py        # #324 counterexamples + all 3 phoenix certificates (<= 1/2, No-VB, p2 No-VB); prints ALL CHECKS PASSED
 python3 phoenix_density/verify_714.py    # independent check of the 7x14 density-2/7 phoenix agar
 ```
 
@@ -76,15 +76,16 @@ agar_density/                 3x3x2, 3x4x2 and record 4x4x2 oscillating-agar den
 pop_growth_bound/             |step(S)| <= 3|S| - 6 for |S| >= 5
 line_dieout/                  complete 1xn line die-out theorem
 still_life_finitization/      refutation of Torma's #570 condition
-phoenix_density/              #324 disproof (2/7 phoenix agars) + <= 1/2 phoenix bound
-phoenix_odd/                  #503 disproof (39-cell record) + p1/p3/p5 impossibility (LRAT in lean4/certs/)
-goe_conjectures/              #4: 3x3 tiling Garden-of-Eden results
-b34s23_still_lifes/           #19, #357: B34/S23 still-life partial results
+phoenix_density/              #324 disproof (2/7 phoenix agars) + <= 1/2, No-VB and p2 No-VB phoenix bounds
+phoenix_odd/                  #503 disproof (39-cell record) + p1/p3/p5/p7 impossibility (36 LRAT in lean4/certs/)
+goe_conjectures/              #4: finite 3mx3n repetitions of 3x3 patterns have predecessors
+b34s23_still_lifes/           #19, #357: complete B34/S23 still-life classification
 ```
 
 Each suite folder contains `lean4/` (the Lean project) and, where produced, `SUMMARY.md` and `results.json`.
 Large solver scratch files (`.drat`, `.cnf`, `.npy`, `.npz`, `.bin`) are intentionally excluded; all certificates
-needed by `lake build` (including the trimmed LRAT proofs in `phoenix_odd/lean4/certs/`) are included.
+needed by `lake build` (including the 36 trimmed LRAT proofs in `phoenix_odd/lean4/certs/`, 333 MB in total,
+largest 40.0 MB) are included. The LRAT proofs for `b34s23_still_lifes` are embedded in the Lean sources.
 
 ## Acknowledgements & citation
 

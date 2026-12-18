@@ -19,6 +19,15 @@
       "verified_in_lean4": true,
       "theorem": "PhoenixOdd.oddPhoenix63_valid"
     },
+    "record_counterexample_39": {
+      "pop": 39,
+      "bbox": "16x18",
+      "period": 2,
+      "symmetry": "asymmetric",
+      "rle": "11bo$11bobo$9bo$14b2o$8b2o$3bo10bo$3bobobo4bo$bo8bobo$6bobo$2o7bo$6b2o3bo$2bobo6bobo$4bo3bo$14b2o$8b2o$14bo$10bobo$12bo!",
+      "verified_in_lean4": true,
+      "theorem": "PhoenixOdd.oddPhoenix39_valid"
+    },
     "sat_lower_bounds": {
       "d2_vertical_unsat_boxes": [
         "11x11",
@@ -49,19 +58,10 @@
     "structural_theorems": [
       "PhoenixOdd.p2_phoenix_constant_pop",
       "PhoenixOdd.p2_phoenix_c2_even_pop"
-    ],
-    "record_counterexample_39": {
-      "pop": 39,
-      "bbox": "16x18",
-      "period": 2,
-      "symmetry": "asymmetric",
-      "rle": "11bo$11bobo$9bo$14b2o$8b2o$3bo10bo$3bobobo4bo$bo8bobo$6bobo$2o7bo$6b2o3bo$2bobo6bobo$4bo3bo$14b2o$8b2o$14bo$10bobo$12bo!",
-      "verified_in_lean4": true,
-      "theorem": "PhoenixOdd.oddPhoenix39_valid"
-    }
+    ]
   },
   "conjecture_261_263": {
-    "status": "finite_case_settled_in_literature_p1_p3_p5_infinite_formally_verified_in_lean4",
+    "status": "finite_case_settled_in_literature_p1_p3_p5_p7_infinite_formally_verified_in_lean4",
     "lean4_theorems": [
       {
         "name": "PhoenixOdd.no_p1_phoenix",
@@ -95,32 +95,118 @@
           "orb8_r5": 17824,
           "orb9_r5": 120
         }
+      },
+      {
+        "name": "PhoenixOdd.no_p7_phoenix",
+        "scope": "finite_and_infinite",
+        "total_lrat_files": 25,
+        "total_lrat_mb": 283.84,
+        "total_lrat_steps": 1183229,
+        "stages": {
+          "stage0_heavy_r5": {
+            "theorem": "PhoenixOdd.p7_no_heavy_2x2",
+            "cert": "p7_heavy_r5.lrat",
+            "radius": 5,
+            "lrat_steps": 83328,
+            "mb": 18.3,
+            "closes_orbits": [
+              1
+            ]
+          },
+          "stage1_valid99_r3": {
+            "theorem": "PhoenixOdd.p7_valid99",
+            "radius": 3,
+            "certs": {
+              "line": 7,
+              "kd": 7,
+              "ot": 450,
+              "x5": 202
+            },
+            "pi_table": "pi99 (129 clauses)",
+            "closes_orbits": [
+              0,
+              2,
+              9
+            ]
+          },
+          "stage2_orb8_r6": {
+            "theorem": "PhoenixOdd.p7_no_orb8",
+            "radius": 6,
+            "encoding": "pi99 + 8 cubes on (0,0) at t=2..5",
+            "cube_lrat_steps": [
+              81853,
+              152474,
+              31504,
+              15162,
+              51931,
+              72170,
+              58874,
+              40670
+            ],
+            "total_mb": 121.94,
+            "upgrades_to": "pi95 (141 clauses)",
+            "closes_orbits": [
+              8
+            ]
+          },
+          "stage3_orb3_r6": {
+            "theorem": "PhoenixOdd.p7_no_orb3",
+            "radius": 6,
+            "encoding": "pi95 + 8 cubes on (0,0) at t=2..5",
+            "cube_lrat_steps": [
+              124703,
+              126540,
+              28938,
+              29746,
+              61551,
+              124768,
+              48696,
+              38477
+            ],
+            "total_mb": 141.86,
+            "upgrades_to": "pi87 (141 clauses)",
+            "closes_orbits": [
+              3
+            ]
+          },
+          "stage4_orb4_r5": {
+            "theorem": "PhoenixOdd.p7_no_orb4",
+            "cert": "p7_orb4_r5.lrat",
+            "radius": 5,
+            "encoding": "pi87",
+            "lrat_steps": 10587,
+            "mb": 1.7,
+            "upgrades_to": "pi79 (130 clauses)",
+            "closes_orbits": [
+              4
+            ]
+          },
+          "stage5_orb567_r4": {
+            "theorem": "PhoenixOdd.no_p7_phoenix",
+            "radius": 4,
+            "encoding": "pi79",
+            "certs": {
+              "orb5": 160,
+              "orb6": 169,
+              "orb7": 262
+            },
+            "total_mb": 0.04,
+            "closes_orbits": [
+              5,
+              6,
+              7
+            ]
+          }
+        }
       }
-    ],
-    "p7_partial_sat_results": {
-      "heavy_2x2_r5": "UNSAT (16.04s)",
-      "orbits_unsat_at_r5": [
-        0,
-        1,
-        2,
-        9
-      ],
-      "orbits_sat_at_r5": [
-        3,
-        4,
-        5,
-        6,
-        7,
-        8
-      ]
-    }
+    ]
   },
   "lean4_build": {
     "path": "phoenix_odd/lean4",
     "toolchain": "leanprover/lean4:v4.37.1",
     "mathlib": false,
-    "clean_build_seconds": 44.5,
-    "jobs": 33,
+    "clean_build_seconds": 70.6,
+    "jobs": 77,
     "errors": 0,
     "warnings": 0,
     "sorry_count": 0
